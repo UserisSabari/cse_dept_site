@@ -2,6 +2,7 @@
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { getEventById } from '@/actions/event.action';
+import { upcomingEvents as fallbackUpcoming, pastEvents as fallbackPast } from '../eventsData';
 import ColoredSection from '../../../../../components/ColoredSection';
 import { isSafeUrl } from '@/lib/security';
 
@@ -14,16 +15,38 @@ export default function EventDetails() {
         if (product) {
             (async () => {
                 try {
-                    const e = await getEventById(product);
-                    setEvent({
-                        _id: e._id,
-                        title: e.name,
-                        description: e.details,
-                        mode: e.mode,
-                        date: e.date,
-                        image: e.posters?.[0] || '/ui/placeholder-image.jpeg',
-                        registrationLink: e.regLinks?.[0] || null,
-                    });
+                    let e = await getEventById(product);
+                    if (!e) {
+                        const fallback = [...fallbackUpcoming, ...fallbackPast].find(
+                            (item) =>
+                                String(item.id) === String(product) ||
+                                `upcoming-${item.id}` === String(product) ||
+                                `past-${item.id}` === String(product) ||
+                                String(item._id) === String(product)
+                        );
+                        if (fallback) {
+                            e = {
+                                _id: String(fallback.id),
+                                name: fallback.title,
+                                details: fallback.description,
+                                mode: fallback.mode,
+                                date: fallback.date,
+                                posters: [fallback.image],
+                                regLinks: [fallback.registrationLink || ''],
+                            };
+                        }
+                    }
+                    if (e) {
+                        setEvent({
+                            _id: e._id,
+                            title: e.name,
+                            description: e.details,
+                            mode: e.mode,
+                            date: e.date,
+                            image: e.posters?.[0] || '/ui/placeholder-image.jpeg',
+                            registrationLink: e.regLinks?.[0] || null,
+                        });
+                    }
                 } catch (error) {
                     console.error('Error fetching event:', error);
                 } finally {
