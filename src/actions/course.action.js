@@ -23,12 +23,13 @@ export async function createCourse({ name, description, imageUrl, pdfUrl }) {
 
 export async function getCourses() {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const courses = await Course.find({}).lean();
         return JSON.parse(JSON.stringify(courses));
     } catch (error) {
-        console.error('Failed to fetch courses:', error);
-        throw new Error(error.message || 'Failed to fetch courses');
+        console.error('Failed to fetch courses:', error.message || error);
+        return [];
     }
 }
 

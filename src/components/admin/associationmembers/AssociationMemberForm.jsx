@@ -25,6 +25,15 @@ const associationMemberFormSchema = z.object({
         .trim(),
     designation: z.string().min(1, { message: 'Designation is required' }),
     mailId: z.string().email({ message: 'Invalid email' }),
+    linkedinUrl: z
+        .string()
+        .trim()
+        .refine((v) => !v || v.startsWith('https://'), {
+            message: 'LinkedIn URL must start with https://',
+        })
+        .optional()
+        .default(''),
+    about: z.string().trim().optional().default(''),
     imageUrl: z.string().min(1, { message: 'Image is required' }),
 });
 
@@ -49,6 +58,8 @@ const AssociationMemberForm = ({
             year: initialData?.year ? String(initialData.year) : '',
             designation: initialData?.designation || '',
             mailId: initialData?.mailId || '',
+            linkedinUrl: initialData?.linkedinUrl || '',
+            about: initialData?.about || '',
             imageUrl: initialData?.imageUrl || '',
         },
     });
@@ -127,6 +138,27 @@ const AssociationMemberForm = ({
                     required
                     error={errors?.mailId}
                     {...register('mailId')}
+                />
+                <FormField
+                    id="linkedinUrl"
+                    label="LinkedIn URL"
+                    type="url"
+                    placeholder="https://www.linkedin.com/in/username"
+                    error={errors?.linkedinUrl}
+                    {...register('linkedinUrl')}
+                />
+            </div>
+
+            <div className="space-y-1.5">
+                <label htmlFor="about" className="text-sm font-medium">
+                    Short Bio / About
+                </label>
+                <textarea
+                    id="about"
+                    rows={3}
+                    placeholder="Brief professional bio or role highlights..."
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    {...register('about')}
                 />
             </div>
 

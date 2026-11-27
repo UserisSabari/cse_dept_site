@@ -1,140 +1,79 @@
 'use client';
-import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
-import HorizontalScroll from '../../../../components/horizontal-scroll.js';
+import React from 'react';
+import Link from 'next/link';
 
-const AcheiversHorizontalScrollCarousel = () => {
-    const [isMobile, setIsMobile] = useState(false);
+const highlights = [
+    {
+        src: '/gallery/1.jpg',
+        title: 'Department Initiatives',
+        caption: 'Technical workshops, hackathons, and peer-led learning circles.',
+    },
+    {
+        src: '/gallery/2.jpg',
+        title: 'Academic Excellence',
+        caption: 'Consistent university rank holders and GATE qualifiers.',
+    },
+    {
+        src: '/gallery/3.jpg',
+        title: 'Research & Labs',
+        caption: 'Hands-on systems, AI, and computational linguistics projects.',
+    },
+    {
+        src: '/gallery/4.jpg',
+        title: 'Campus Community',
+        caption: 'Active IEEE, IEDC, TinkerHub, MuLearn, and Void Minds chapters.',
+    },
+];
 
-    useEffect(() => {
-        const checkIsMobile = () => {
-            setIsMobile(window.innerWidth <= 768);
-        };
-
-        checkIsMobile(); // Initial check
-        window.addEventListener('resize', checkIsMobile);
-
-        return () => {
-            window.removeEventListener('resize', checkIsMobile);
-        };
-    }, []);
-
+export default function AcheiversHorizontalScrollCarousel() {
     return (
-        <>
-            <main className="bg-black">
-                <section className="relative w-[100%] min-h-[100vh]">
-                    {isMobile ? (
-                        <div className="flex flex-col h-auto w-screen items-center overflow-hidden">
-                            <motion.div>
-                                <Card
-                                    card={{
-                                        url: '/media/bg.png',
-                                        height: '390px',
-                                        width: '310px',
-                                        title: 'Title 1',
-                                        id: 1,
+        <section className="bg-black text-white w-full py-16 md:py-20">
+            <div className="container max-w-7xl mx-auto px-4 md:px-8">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/25 pb-3 mb-8">
+                    <div className="flex items-end">
+                        <span className="w-3 h-3 bg-white mb-2.5 mr-3 shrink-0" />
+                        <h2 className="font-bebasneue text-3xl md:text-5xl uppercase tracking-wide">
+                            . Campus Highlights
+                        </h2>
+                    </div>
+                    <Link
+                        href="/gallery"
+                        className="text-xs font-bold uppercase tracking-wider text-white hover:text-[#DD846E] transition-colors pb-1"
+                    >
+                        Explore Gallery →
+                    </Link>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {highlights.map((item) => (
+                        <div
+                            key={item.title}
+                            className="border border-white/20 bg-black flex flex-col overflow-hidden group hover:border-[#DD846E] transition-colors"
+                        >
+                            <div className="h-[260px] w-full overflow-hidden border-b border-white/15 bg-black">
+                                <img
+                                    src={item.src}
+                                    alt={item.title}
+                                    loading="lazy"
+                                    onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src = '/ui/placeholder-image.jpeg';
                                     }}
-                                    position="top-[50%] right-10 -translate-y-1/2"
+                                    className="w-full h-full object-contain grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
                                 />
-                                <Card
-                                    card={{
-                                        url: '/media/bg.png',
-                                        height: '350px',
-                                        width: '310px',
-                                        title: 'Title 2',
-                                        id: 2,
-                                    }}
-                                    position="top-[50%] left-10 -translate-y-1/2"
-                                />
-                                <Card
-                                    card={{
-                                        url: '/media/bg.png',
-                                        height: '390px',
-                                        width: '310px',
-                                        title: 'Title 3',
-                                        id: 3,
-                                    }}
-                                    position="top-[50%] right-10 -translate-y-1/2"
-                                />
-                                <Card
-                                    card={{
-                                        url: '/media/bg.png',
-                                        height: '350px',
-                                        width: '310px',
-                                        title: 'Title 4',
-                                        id: 4,
-                                    }}
-                                    position="top-[50%] left-10 -translate-y-1/2"
-                                />
-                            </motion.div>
-                        </div>
-                    ) : (
-                        <HorizontalScroll>
-                            <div className="relative h-full pl-[150px] flex bg-[#161616] flex-row flex-nowrap justify-start items-center">
-                                <div className="relative h-screen w-[1000px] mr-[40px] flex-shrink-0">
-                                    <div className="absolute h-[680px] w-[950px] top-5 right-0">
-                                        <img
-                                            src="/media/bg.png"
-                                            className="w-full h-full object-cover"
-                                            alt="random image"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="relative h-screen w-[1000px] mr-[40px] flex-shrink-0">
-                                    <div className="absolute h-[680px] w-[950px] top-5 left-0">
-                                        <img
-                                            src="/media/bg.png"
-                                            className="w-full h-full object-cover"
-                                            alt="random image"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="relative h-screen w-[1000px] mr-[40px] flex-shrink-0">
-                                    <div className="absolute h-[680px] w-[950px] bottom-5 right-0">
-                                        <img
-                                            src="/media/bg.png"
-                                            className="w-full h-full object-cover"
-                                            alt="random image"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="relative h-screen w-[1000px] mr-[40px] flex-shrink-0">
-                                    <div className="absolute h-[680px] w-[950px] bottom-5 left-0">
-                                        <img
-                                            src="/media/bg.png"
-                                            className="w-full h-full object-cover "
-                                            alt="random image"
-                                        />
-                                    </div>
-                                </div>
                             </div>
-                        </HorizontalScroll>
-                    )}
-                </section>
-            </main>
-        </>
-    );
-};
-
-export default AcheiversHorizontalScrollCarousel;
-
-const Card = ({ card, position }) => {
-    return (
-        <div className="main-card w-[400px] h-[500px] md:w-[800px] xl:w-[800px] md:h-auto xl:h-auto relative">
-            <div
-                key={card.id}
-                className={`group absolute overflow-hidden bg-neutral-200 ${position} border-2`}
-                style={{ height: card.height, width: card.width }}
-            >
-                <div
-                    style={{
-                        backgroundImage: `url(${card.url})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                    }}
-                    className="absolute inset-0 z-0 transition-transform duration-300 ease-in-out group-hover:scale-100"
-                ></div>
+                            <div className="p-4">
+                                <h3 className="font-bebasneue text-2xl tracking-wide uppercase text-white group-hover:text-[#DD846E] transition-colors">
+                                    {item.title}
+                                </h3>
+                                <p className="text-xs text-white/75 mt-1 leading-relaxed">
+                                    {item.caption}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
-        </div>
+        </section>
     );
-};
+}

@@ -45,12 +45,14 @@ const FlipBook = ({ pdf }) => {
                     document.body.appendChild(dflipScript);
                 });
 
-                // Wait for DFLIP to be available on the window object
+                // Wait for DFLIP to be available on the window object (capped retries)
                 await new Promise((resolve) => {
+                    let attempts = 0;
                     const checkDFLIP = () => {
-                        if (window.DFLIP) {
+                        if (window.DFLIP || attempts >= 50) {
                             resolve();
                         } else {
+                            attempts += 1;
                             setTimeout(checkDFLIP, 100);
                         }
                     };
@@ -82,13 +84,13 @@ const FlipBook = ({ pdf }) => {
     }, [pdf]);
 
     return (
-        <div className="w-[500px] h-[500px] bg-white">
+        <div className="w-full max-w-3xl h-[65vh] min-h-[380px] bg-white mx-auto">
             <div
                 ref={flipbookRef}
-                className="_df_book"
+                className="_df_book w-full h-full"
                 id="df_manual_book"
                 source={pdf}
-                height="500"
+                height="100%"
                 webgl="true"
                 backgroundcolor="white"
             />

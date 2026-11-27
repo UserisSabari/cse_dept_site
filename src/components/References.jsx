@@ -15,47 +15,56 @@ export default function References() {
     {
       org: '/images/1.jpg',
       hvr: '/images/1h.svg',
-      link: 'http://gecskp.ac.in',
+      link: 'https://gecskp.ac.in',
+      label: 'GEC Palakkad Official Website',
     },
     {
       org: '/images/2.jpg',
       hvr: '/images/2h.svg',
       link: 'https://digipay.dtekerala.gov.in',
+      label: 'DTE Kerala Digipay Portal',
     },
     {
       org: '/images/3.jpg',
       hvr: '/images/3h.svg',
       link: 'https://ktu.edu.in/',
+      label: 'APJ Abdul Kalam Technological University',
     },
     {
       org: '/images/4.png',
       hvr: '/images/4h.png',
       link: 'https://www.ktunotes.in/ktu-2019-scheme-question-papers/',
+      label: 'KTU Question Papers',
     },
     {
       org: '/images/5.jpg',
       hvr: '/images/5h.svg',
       link: 'https://ktu.edu.in/academics/scheme',
+      label: 'KTU Academic Schemes',
     },
     {
       org: '/images/6.jpg',
       hvr: '/images/6h.svg',
-      link: 'https://ktu.edu.in/academics/scheme',
+      link: 'https://ktu.edu.in/academics/calendar',
+      label: 'KTU Academic Calendar',
     },
     {
       org: '/images/7.jpg',
       hvr: '/images/7h.svg',
-      link: 'https://digipay.dtekerala.gov.in/',
+      link: 'https://app.ktu.edu.in/login.htm',
+      label: 'KTU Student & Faculty Portal',
     },
     {
       org: '/images/8.jpg',
       hvr: '/images/8h.svg',
       link: 'https://gecskp.etlab.in/',
+      label: 'GECSKP Etlab Campus Portal',
     },
     {
       org: '/images/9.jpg',
       hvr: '/images/9h.svg',
-      link: 'https://gecskp.etlab.in/',
+      link: 'https://gecskp.ac.in/library',
+      label: 'GECSKP Central Library',
     },
   ];
 
@@ -82,14 +91,15 @@ export default function References() {
 
       const cards = [item1.current, item2.current, item3.current].filter(Boolean);
       if (cards.length > 0) {
-        gsap.to(cards, {
+        gsap.from(cards, {
           scrollTrigger: {
             trigger: animatedRef.current,
             start: 'top 80%',
           },
-          opacity: 1,
-          duration: 1,
-          stagger: 0.2,
+          y: 24,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.15,
           ease: 'power2.out',
         });
       }
@@ -119,17 +129,18 @@ export default function References() {
                   href={sr.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="items relative flex rounded justify-center items-center lg:hover:border lg:hover:border-[#1E3A8A] transition-all overflow-hidden"
+                  aria-label={sr.label}
+                  className="items relative flex justify-center items-center border border-transparent lg:hover:border-[#DD846E] transition-all overflow-hidden"
                 >
                   <img
                     className="absolute h-full inset-0 w-full object-contain"
                     src={sr.hvr}
-                    alt=""
+                    alt={sr.label}
                   />
                   <img
                     className="absolute inset-0 h-full w-full object-contain opacity-100 hover:duration-500 transition-all lg:hover:opacity-0"
                     src={sr.org}
-                    alt=""
+                    alt={sr.label}
                   />
                 </a>
               ))}
@@ -146,84 +157,84 @@ export default function References() {
             <div className="flex gap-[2rem] w-full">
               <div className="w-full">
                 <div className="flex flex-row flex-wrap lg:flex-nowrap gap-3 sm:gap-4 lg:w-auto justify-center w-full">
-                  {/* Post 1 */}
+                  {/* Highlight 1 */}
                   <div
                     ref={item1}
-                    className="group lg:basis-auto basis-full relative lg:h-[480px] h-[340px] lg:w-[28rem] hover:w-[42rem] w-full opacity-0 overflow-hidden transition-all duration-700 rounded-xl shadow-lg"
+                    className="group lg:basis-auto basis-full relative lg:h-[480px] h-[340px] lg:w-[28rem] lg:hover:w-[42rem] w-full overflow-hidden transition-all duration-700 border border-black/15"
                   >
                     <div className="absolute bg-gradient-to-b from-black/70 to-transparent inset-x-0 z-1 w-full h-[50%]" />
                     <div className="absolute bg-gradient-to-t from-black/75 to-transparent inset-x-0 bottom-0 z-1 w-full h-[50%]" />
                     <img
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       src="/blog/image1.jpeg"
-                      alt="Project showcase"
+                      alt="Department Events"
                     />
                     <div className="absolute inset-0 p-6 flex flex-col justify-between z-10">
-                      <p className="text-white font-montserrat text-2xl sm:text-3xl lg:text-4xl font-bold">
-                        Project showcase
+                      <p className="text-white font-bebasneue tracking-wide uppercase text-3xl sm:text-4xl">
+                        Department Events
                       </p>
                       <div>
                         <Link
-                          href="/activity/blog"
-                          className="mt-2 inline-flex items-center gap-3 bg-black text-white hover:bg-white hover:text-black border border-white font-montserrat font-semibold px-4 py-2 rounded transition-all duration-300 text-sm"
+                          href="/activity/events"
+                          className="mt-2 inline-flex items-center gap-3 bg-black text-white hover:bg-[#DD846E] hover:text-black border border-white font-montserrat font-semibold px-4 py-2 transition-all duration-300 text-xs uppercase tracking-wider"
                         >
-                          READ MORE
+                          EXPLORE EVENTS
                           <span className="transition-transform group-hover:translate-x-1">→</span>
                         </Link>
                       </div>
                     </div>
                   </div>
 
-                  {/* Post 2 */}
+                  {/* Highlight 2 */}
                   <div
                     ref={item2}
-                    className="group lg:basis-auto basis-1/2 opacity-0 lg:hover:w-[42rem] relative lg:h-[480px] h-[340px] min-w-[47%] lg:w-[19rem] lg:min-w-min overflow-hidden transition-all duration-700 rounded-xl shadow-lg"
+                    className="group lg:basis-auto basis-1/2 lg:hover:w-[42rem] relative lg:h-[480px] h-[340px] min-w-[47%] lg:w-[19rem] lg:min-w-min overflow-hidden transition-all duration-700 border border-black/15"
                   >
                     <div className="absolute bg-gradient-to-b from-black/70 to-transparent inset-x-0 z-1 w-full h-[50%]" />
                     <div className="absolute bg-gradient-to-t from-black/75 to-transparent inset-x-0 bottom-0 z-1 w-full h-[50%]" />
                     <img
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       src="/blog/image2.jpeg"
-                      alt="World Map"
+                      alt="Magazines & Reports"
                     />
                     <div className="absolute inset-0 p-6 flex flex-col justify-between z-10">
-                      <p className="text-white font-montserrat text-2xl sm:text-3xl lg:text-4xl font-bold">
-                        World Map
+                      <p className="text-white font-bebasneue tracking-wide uppercase text-3xl sm:text-4xl">
+                        Magazines &amp; Reports
                       </p>
                       <div>
                         <Link
-                          href="/activity/blog"
-                          className="mt-2 inline-flex items-center gap-3 bg-black text-white hover:bg-white hover:text-black border border-white font-montserrat font-semibold px-4 py-2 rounded transition-all duration-300 text-sm"
+                          href="/activity/magazine"
+                          className="mt-2 inline-flex items-center gap-3 bg-black text-white hover:bg-[#DD846E] hover:text-black border border-white font-montserrat font-semibold px-4 py-2 transition-all duration-300 text-xs uppercase tracking-wider"
                         >
-                          READ MORE
+                          READ ISSUES
                           <span className="transition-transform group-hover:translate-x-1">→</span>
                         </Link>
                       </div>
                     </div>
                   </div>
 
-                  {/* Post 3 */}
+                  {/* Highlight 3 */}
                   <div
                     ref={item3}
-                    className="group lg:basis-auto basis-1/2 lg:hover:w-[42rem] relative lg:h-[480px] h-[340px] min-w-[47%] lg:w-[19rem] lg:min-w-min opacity-0 overflow-hidden transition-all duration-700 rounded-xl shadow-lg"
+                    className="group lg:basis-auto basis-1/2 lg:hover:w-[42rem] relative lg:h-[480px] h-[340px] min-w-[47%] lg:w-[19rem] lg:min-w-min overflow-hidden transition-all duration-700 border border-black/15"
                   >
                     <div className="absolute bg-gradient-to-b from-black/70 to-transparent inset-x-0 z-1 w-full h-[50%]" />
                     <div className="absolute bg-gradient-to-t from-black/75 to-transparent inset-x-0 bottom-0 z-1 w-full h-[50%]" />
                     <img
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       src="/blog/image3.jpeg"
-                      alt="Attitude Probe"
+                      alt="Student Communities"
                     />
                     <div className="absolute inset-0 p-6 flex flex-col justify-between z-10">
-                      <p className="text-white font-montserrat text-2xl sm:text-3xl lg:text-4xl font-bold">
-                        Attitude Probe
+                      <p className="text-white font-bebasneue tracking-wide uppercase text-3xl sm:text-4xl">
+                        Student Communities
                       </p>
                       <div>
                         <Link
-                          href="/activity/blog"
-                          className="mt-2 inline-flex items-center gap-3 bg-black text-white hover:bg-white hover:text-black border border-white font-montserrat font-semibold px-4 py-2 rounded transition-all duration-300 text-sm"
+                          href="/activity/student_gp"
+                          className="mt-2 inline-flex items-center gap-3 bg-black text-white hover:bg-[#DD846E] hover:text-black border border-white font-montserrat font-semibold px-4 py-2 transition-all duration-300 text-xs uppercase tracking-wider"
                         >
-                          READ MORE
+                          VIEW CLUBS
                           <span className="transition-transform group-hover:translate-x-1">→</span>
                         </Link>
                       </div>

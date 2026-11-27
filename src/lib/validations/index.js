@@ -17,6 +17,8 @@ export const blogSchema = z.object({
     authorPosition: z.string().trim().optional().default(''),
     authorImage: z.string().optional().default(''),
     authorLinkedin: z.string().optional().default(''),
+    content: z.string().optional().default(''),
+    details: z.string().optional().default(''),
 });
 
 export const eventSchema = z.object({

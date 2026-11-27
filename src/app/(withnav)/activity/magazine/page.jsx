@@ -19,13 +19,13 @@ const MagazineCard = ({ event, onCardClick }) => {
             className="border border-black bg-white flex flex-col md:flex-row p-5 md:p-6 gap-6 cursor-pointer group hover:border-[#DD846E] transition-colors"
             onClick={handleClick}
         >
-            <div className="aspect-[3/4] w-full md:w-[200px] shrink-0 overflow-hidden border border-black/15">
+            <div className="aspect-[4/5] w-full md:w-[200px] shrink-0 overflow-hidden border border-black/15 bg-[#F6F6F5]">
                 <img
                     src={event.image || "/events/quanta'22.png"}
                     alt={event.title}
                     width={500}
-                    height={500}
-                    className="object-cover w-full h-full grayscale group-hover:grayscale-0 transition duration-300"
+                    height={625}
+                    className="object-contain w-full h-full grayscale group-hover:grayscale-0 transition duration-300"
                 />
             </div>
 
@@ -151,12 +151,18 @@ export default function Page() {
         fetchMagazines();
     }, []);
 
+    const isPdfSource = (url) =>
+        typeof url === 'string' &&
+        (url.toLowerCase().endsWith('.pdf') ||
+            url.includes('utfs.io/') ||
+            url.includes('.ufs.sh/'));
+
     const handleCardClick = (pdf) => {
         if (!pdf || typeof pdf !== 'string') return;
         const isLocalPath = pdf.startsWith('/') && !pdf.startsWith('//');
         if (!isLocalPath && !isSafeUrl(pdf)) return;
 
-        if (pdf.endsWith('.pdf') || isLocalPath) {
+        if (isPdfSource(pdf) || isLocalPath) {
             setSelectedPdf(pdf);
             setShowModal(true);
         } else {
@@ -204,7 +210,7 @@ export default function Page() {
 
             {showModal && selectedPdf && (
                 <Modal onClose={closeModal}>
-                    {selectedPdf.endsWith('.pdf') ? (
+                    {isPdfSource(selectedPdf) ? (
                         <FlipBook pdf={selectedPdf} />
                     ) : (
                         <iframe

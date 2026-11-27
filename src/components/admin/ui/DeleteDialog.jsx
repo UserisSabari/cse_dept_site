@@ -27,14 +27,19 @@ export default function DeleteDialog({
     const [open, setOpen] = useState(false);
     const [pending, setPending] = useState(false);
 
+    const [error, setError] = useState(null);
+
     const handleConfirm = async () => {
         try {
             setPending(true);
+            setError(null);
             await onConfirm?.();
             onSuccess?.();
+            setOpen(false);
+        } catch (err) {
+            setError(err?.message || 'Delete failed. Please try again.');
         } finally {
             setPending(false);
-            setOpen(false);
         }
     };
 

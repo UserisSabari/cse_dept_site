@@ -16,9 +16,9 @@ const EventCard = ({ event }) => {
     return (
         <div
             onClick={() => router.push(`/activity/events/${event._id}`)}
-            className="border border-black bg-white flex flex-col md:flex-row p-5 md:p-6 gap-6 cursor-pointer group transition-colors duration-200 hover:border-[#DD846E]"
+            className="border border-black bg-white flex flex-col p-5 gap-4 cursor-pointer group transition-colors duration-200 hover:border-[#DD846E] h-full"
         >
-            <div className="aspect-[4/3] w-full md:w-[240px] lg:w-[260px] shrink-0 overflow-hidden bg-white border border-black/15">
+            <div className="aspect-[4/5] w-full shrink-0 overflow-hidden bg-[#F6F6F5] border border-black/15">
                 <img
                     src={event.image || '/ui/placeholder-image.jpeg'}
                     alt={event.title || 'Event poster'}
@@ -26,7 +26,7 @@ const EventCard = ({ event }) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = '/ui/placeholder-image.jpeg';
                     }}
-                    className="object-cover w-full h-full grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
+                    className="object-contain w-full h-full grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
                 />
             </div>
 
@@ -94,7 +94,7 @@ const EventsSection = ({ title, events }) => {
                     ({events.length})
                 </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {events.map((event) => (
                     <EventCard key={event._id} event={event} />
                 ))}

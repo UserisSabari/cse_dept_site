@@ -179,7 +179,7 @@ export default function ActivityHubPage() {
                                     className="border border-black bg-white p-4 flex flex-col justify-between group hover:border-[#DD846E] transition-colors"
                                 >
                                     <div>
-                                        <div className="aspect-[4/3] w-full overflow-hidden border border-black/15 mb-4">
+                                        <div className="aspect-[4/5] w-full overflow-hidden border border-black/15 bg-[#F6F6F5] mb-4">
                                             <img
                                                 src={event.image}
                                                 alt={event.title}
@@ -187,7 +187,7 @@ export default function ActivityHubPage() {
                                                     e.currentTarget.onerror = null;
                                                     e.currentTarget.src = '/ui/placeholder-image.jpeg';
                                                 }}
-                                                className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
+                                                className="w-full h-full object-contain grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
                                             />
                                         </div>
                                         <div className="flex items-center gap-2 mb-2">
@@ -274,11 +274,11 @@ export default function ActivityHubPage() {
                                     href="/activity/magazine"
                                     className="border border-black bg-white p-5 flex flex-col sm:flex-row gap-5 group hover:border-[#DD846E] transition-colors"
                                 >
-                                    <div className="aspect-[3/4] sm:w-36 shrink-0 overflow-hidden border border-black/15">
+                                    <div className="aspect-[4/5] w-full sm:w-40 shrink-0 overflow-hidden border border-black/15 bg-[#F6F6F5]">
                                         <img
                                             src={mag.image}
                                             alt={mag.title}
-                                            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-300"
+                                            className="w-full h-full object-contain grayscale group-hover:grayscale-0 transition duration-300"
                                         />
                                     </div>
                                     <div className="flex flex-col justify-between flex-1">

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
+import Link from 'next/link';
 import { FaAngleLeft, FaAngleRight } from 'react-icons/fa6';
 import ColoredSection from './ColoredSection';
 import { getGalleries } from '@/actions/gallery.action';
@@ -81,14 +82,20 @@ const HorizontalScrollCarousel = () => {
                         </h2>
                     </div>
 
-                    {/* Navigation Arrows */}
+                    {/* Navigation Arrows + View All */}
                     <div className="flex items-center gap-2.5 sm:gap-3">
+                        <Link
+                            href="/gallery"
+                            className="hidden sm:inline-block px-3.5 py-2 border border-white/25 text-white text-xs font-bold uppercase tracking-wider hover:bg-[#DD846E] hover:text-black hover:border-[#DD846E] transition-colors mr-1"
+                        >
+                            View All →
+                        </Link>
                         <button
                             type="button"
                             onClick={() => scrollByAmount(-1)}
                             disabled={!canScrollLeft}
                             aria-label="Scroll gallery left"
-                            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/20 flex items-center justify-center text-white transition-all duration-300 ${
+                            className={`w-10 h-10 sm:w-11 sm:h-11 border border-white/25 flex items-center justify-center text-white transition-all duration-300 ${
                                 canScrollLeft
                                     ? 'hover:bg-white hover:text-black hover:border-white cursor-pointer active:scale-95'
                                     : 'opacity-30 cursor-not-allowed'
@@ -101,7 +108,7 @@ const HorizontalScrollCarousel = () => {
                             onClick={() => scrollByAmount(1)}
                             disabled={!canScrollRight}
                             aria-label="Scroll gallery right"
-                            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/20 flex items-center justify-center text-white transition-all duration-300 ${
+                            className={`w-10 h-10 sm:w-11 sm:h-11 border border-white/25 flex items-center justify-center text-white transition-all duration-300 ${
                                 canScrollRight
                                     ? 'hover:bg-white hover:text-black hover:border-white cursor-pointer active:scale-95'
                                     : 'opacity-30 cursor-not-allowed'
@@ -125,7 +132,7 @@ const HorizontalScrollCarousel = () => {
                     {items.map((item, index) => (
                         <div
                             key={index}
-                            className="relative flex-shrink-0 snap-start w-[80vw] max-w-[320px] sm:max-w-none sm:w-[360px] md:w-[440px] lg:w-[500px] h-[340px] sm:h-[420px] md:h-[480px] lg:h-[520px] rounded-2xl overflow-hidden group shadow-2xl border border-white/10 bg-[#121212]"
+                            className="relative flex-shrink-0 snap-start w-[80vw] max-w-[320px] sm:max-w-none sm:w-[360px] md:w-[440px] lg:w-[500px] h-[340px] sm:h-[420px] md:h-[480px] lg:h-[520px] overflow-hidden group shadow-2xl border border-white/15 bg-[#121212]"
                         >
                             {/* Image */}
                             <img

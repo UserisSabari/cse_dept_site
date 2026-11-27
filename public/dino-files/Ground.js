@@ -1,4 +1,4 @@
-export default class Ground {
+﻿export default class Ground {
     constructor(ctx, width, height, speed, scaleRatio) {
         this.ctx = ctx;
         this.canvas = ctx.canvas;
@@ -11,7 +11,7 @@ export default class Ground {
         this.y = this.canvas.height - this.height;
 
         this.groundImage = new Image();
-        this.groundImage.src = 'dino-images/ground.png';
+        this.groundImage.src = '/dino-images/ground.png';
     }
 
     update(gameSpeed, frameTimeDelta) {
@@ -44,3 +44,4 @@ export default class Ground {
         this.x = 0;
     }
 }
+

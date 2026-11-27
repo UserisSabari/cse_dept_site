@@ -3,6 +3,7 @@ import PlacementIntro from '@/components/PlacementIntro';
 import PlacementRecruiters from '@/components/PlacementRecruiters';
 import PlacementStatus from '@/components/PlacementStatus';
 import PlacementGraph from '@/components/PlacementGraph';
+import ColoredSection from '@/components/ColoredSection';
 
 export const metadata = {
     title: 'Placements',
@@ -10,15 +11,15 @@ export const metadata = {
         'Placement statistics, campus recruiters, placement cell details, and career opportunities for CSE students at Government Engineering College Palakkad.',
 };
 
-const Placement = () => {
+export default function Placement() {
     return (
-        <>
-            <PlacementIntro />
-            <PlacementRecruiters />
-            <PlacementStatus />
-            <PlacementGraph />
-        </>
+        <ColoredSection color="BLACK">
+            <div className="bg-white text-black">
+                <PlacementIntro />
+                <PlacementRecruiters />
+                <PlacementStatus />
+                <PlacementGraph />
+            </div>
+        </ColoredSection>
     );
-};
-
-export default Placement;
+}

@@ -1,4 +1,4 @@
-// File: public/dino-files/Player.js
+﻿// File: public/dino-files/Player.js
 export default class Player {
     WALK_ANIMATION_TIMER = 200;
     walkAnimationTimer = this.WALK_ANIMATION_TIMER;
@@ -25,14 +25,14 @@ export default class Player {
         this.yStandingPosition = this.y;
 
         this.standingStillImage = new Image();
-        this.standingStillImage.src = 'dino-images/standing_still.png';
+        this.standingStillImage.src = '/dino-images/standing_still.png';
         this.image = this.standingStillImage;
 
         const dinoRunImage1 = new Image();
-        dinoRunImage1.src = 'dino-images/dino_run1.png';
+        dinoRunImage1.src = '/dino-images/dino_run1.png';
 
         const dinoRunImage2 = new Image();
-        dinoRunImage2.src = 'dino-images/dino_run2.png';
+        dinoRunImage2.src = '/dino-images/dino_run2.png';
 
         this.dinoRunImages.push(dinoRunImage1);
         this.dinoRunImages.push(dinoRunImage2);
@@ -142,3 +142,4 @@ export default class Player {
         this.ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
     }
 }
+

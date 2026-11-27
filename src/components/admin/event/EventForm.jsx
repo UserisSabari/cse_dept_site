@@ -25,7 +25,8 @@ const eventFormSchema = z.object({
         .min(1, { message: 'At least one poster is required' }),
     regLinks: z
         .array(z.string())
-        .min(1, { message: 'At least one registration link is required' }),
+        .optional()
+        .default([]),
 });
 
 const EventForm = ({ initialData, onSuccess, onCancel, refreshEvents }) => {
@@ -41,7 +42,9 @@ const EventForm = ({ initialData, onSuccess, onCancel, refreshEvents }) => {
         resolver: zodResolver(eventFormSchema),
         defaultValues: {
             name: initialData?.name || '',
-            date: initialData?.date ? new Date(initialData.date) : undefined,
+            date: initialData?.date
+                ? new Date(initialData.date).toISOString().slice(0, 10)
+                : undefined,
             details: initialData?.details || '',
             mode: initialData?.mode || '',
             posters: initialData?.posters || [],

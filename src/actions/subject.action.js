@@ -47,12 +47,13 @@ export async function createSubject({
 
 export async function getSubjects() {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const subjects = await Subject.find({}).populate('courseId').lean();
         return JSON.parse(JSON.stringify(subjects));
     } catch (error) {
-        console.error('Failed to fetch subjects:', error);
-        throw new Error(error.message || 'Failed to fetch subjects');
+        console.error('Failed to fetch subjects:', error.message || error);
+        return [];
     }
 }
 

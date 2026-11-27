@@ -7,12 +7,13 @@ import { isAuthenticated } from '../lib/auth';
 
 export async function getSyllabi() {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const syllabi = await Syllabus.find({}).populate('course').lean();
         return JSON.parse(JSON.stringify(syllabi));
     } catch (error) {
-        console.error('Failed to fetch syllabi:', error);
-        throw new Error(error.message || 'Failed to fetch syllabi');
+        console.error('Failed to fetch syllabi:', error.message || error);
+        return [];
     }
 }
 

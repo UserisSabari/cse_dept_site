@@ -23,6 +23,7 @@ import {
     LogOut,
     PanelLeftClose,
     PanelLeft,
+    Layers,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -117,22 +118,23 @@ export const SIDEBAR_LINKS = [
                 icon: ShieldCheck,
                 id: 'advisorbound',
             },
-        ],
-    },
-    {
-        group: 'Workflow',
-        items: [
             {
-                label: 'Saved',
-                href: '/admin/saved',
-                icon: Save,
-                match: (pathname) => pathname === '/admin/saved',
+                label: 'Magazines',
+                href: '/admin/magazine/edit',
+                icon: Newspaper,
+                id: 'magazine',
             },
             {
-                label: 'Request Status',
-                href: '/admin/request-status',
-                icon: Send,
-                match: (pathname) => pathname === '/admin/request-status',
+                label: 'Student Groups',
+                href: '/admin/studentgroup/edit',
+                icon: UsersRound,
+                id: 'studentgroup',
+            },
+            {
+                label: 'Facilities',
+                href: '/admin/facility/edit',
+                icon: Layers,
+                id: 'facility',
             },
         ],
     },
@@ -162,6 +164,7 @@ export function getPageTitle(pathname) {
         syllabus: 'Syllabus',
         toppers: 'Toppers',
         blog: 'Blogs',
+        magazine: 'Magazines',
         associationmembers: 'Association Members',
         advisorbound: 'Advisor Board',
     };

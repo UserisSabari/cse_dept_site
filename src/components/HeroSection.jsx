@@ -160,8 +160,8 @@ function HeroSection() {
                             />
                         </div>
                         <div className="text-xs uppercase tracking-wider text-gray-200 leading-relaxed">
-                            <p>SERIES EXAM STARTS IN DECEMBER</p>
-                            <p>20 2025 FOR S3 AND S5 STUDENTS</p>
+                            <p>WELCOME TO CSE DEPARTMENT, GEC PALAKKAD</p>
+                            <p className="mt-1 text-white/75">Explore upcoming events, academic programmes, and campus updates.</p>
                         </div>
                     </div>
                 )}

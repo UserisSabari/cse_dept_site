@@ -5,4 +5,5 @@ export {
     UploadDropzone,
     generateUploadButton,
     generateUploadDropzone,
+    generateReactHelpers,
 } from '@uploadthing/react';

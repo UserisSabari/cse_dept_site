@@ -1,4 +1,4 @@
-import Player from './Player.js';
+﻿import Player from './Player.js';
 import Ground from './Ground.js';
 import CactiController from './CactiController.js';
 import Score from './Score.js';
@@ -21,9 +21,9 @@ const GROUND_HEIGHT = 24;
 const GROUND_AND_CACTUS_SPEED = 0.5;
 
 const CACTI_CONFIG = [
-    { width: 48 / 1.5, height: 100 / 1.5, image: 'dino-images/cactus_1.png' },
-    { width: 98 / 1.5, height: 100 / 1.5, image: 'dino-images/cactus_2.png' },
-    { width: 68 / 1.5, height: 70 / 1.5, image: 'dino-images/cactus_3.png' },
+    { width: 48 / 1.5, height: 100 / 1.5, image: '/dino-images/cactus_1.png' },
+    { width: 98 / 1.5, height: 100 / 1.5, image: '/dino-images/cactus_2.png' },
+    { width: 68 / 1.5, height: 70 / 1.5, image: '/dino-images/cactus_3.png' },
 ];
 
 //Game Objects
@@ -221,3 +221,4 @@ requestAnimationFrame(gameLoop);
 
 window.addEventListener('keyup', reset, { once: true });
 window.addEventListener('touchstart', reset, { once: true });
+

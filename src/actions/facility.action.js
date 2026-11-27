@@ -6,12 +6,13 @@ import { isAuthenticated } from '../lib/auth';
 
 export async function getFacilities() {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const facilities = await Facility.find({}).lean();
         return JSON.parse(JSON.stringify(facilities));
     } catch (error) {
-        console.error('Failed to fetch facilities:', error);
-        throw new Error(error.message || 'Failed to fetch facilities');
+        console.error('Failed to fetch facilities:', error.message || error);
+        return [];
     }
 }
 

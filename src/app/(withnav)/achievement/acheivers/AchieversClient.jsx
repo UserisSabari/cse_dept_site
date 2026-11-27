@@ -6,64 +6,69 @@ import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { HiArrowLeft, HiArrowRight } from 'react-icons/hi2';
-import './style.css';
 
 function NextArrow({ onClick }) {
     return (
-        <div onClick={onClick} className="slick-next">
-            <HiArrowRight className="arrows" />
-        </div>
+        <button
+            type="button"
+            onClick={onClick}
+            aria-label="Next topper"
+            className="absolute top-3 right-3 z-10 w-8 h-8 bg-black text-white flex items-center justify-center hover:bg-[#DD846E] hover:text-black transition-colors"
+        >
+            <HiArrowRight size={16} />
+        </button>
     );
 }
 
 function PrevArrow({ onClick }) {
     return (
-        <div onClick={onClick} className="slick-prev">
-            <HiArrowLeft className="arrows" />
-        </div>
+        <button
+            type="button"
+            onClick={onClick}
+            aria-label="Previous topper"
+            className="absolute top-3 right-12 z-10 w-8 h-8 bg-black text-white flex items-center justify-center hover:bg-[#DD846E] hover:text-black transition-colors"
+        >
+            <HiArrowLeft size={16} />
+        </button>
     );
 }
 
 const sliderSettings = {
     dots: false,
     infinite: true,
-    speed: 1000,
+    speed: 600,
     slidesToShow: 1,
     slidesToScroll: 1,
     autoplay: true,
-    autoplaySpeed: 2000,
+    autoplaySpeed: 2800,
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
 };
 
 function TopperCard({ topper, category }) {
     return (
-        <div className="flex flex-col bg-white justify-start items-center h-auto w-full max-w-[280px] mx-auto shadow-md rounded-lg overflow-hidden">
-            <div className="w-full h-[220px] overflow-hidden">
+        <div className="flex flex-col bg-white border border-black justify-start items-center h-auto w-full max-w-[280px] mx-auto overflow-hidden">
+            <div className="w-full aspect-[3/4] overflow-hidden border-b border-black/15 bg-[#F6F6F5]">
                 <img
                     src={topper.imageUrl || '/people/student-1.jpg'}
                     alt={topper.name}
-                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/images/anonymous.png';
+                    }}
+                    className="w-full h-full object-cover object-[50%_20%]"
                 />
             </div>
             <div className="w-full h-auto text-center flex flex-col p-4">
-                <p className="text-black text-base font-semibold mb-2">
+                <p className="text-black font-bebasneue text-2xl tracking-wide uppercase mb-1">
                     {topper.name}
                 </p>
-                <div className="w-full min-h-[60px] mb-2">
-                    {topper.batch && (
-                        <p className="text-gray-500 text-sm">{topper.batch}</p>
-                    )}
-                    {topper.cgpa > 0 && (
-                        <p className="text-gray-500 text-sm">
-                            CGPA: {topper.cgpa}
-                        </p>
-                    )}
-                    {topper.sem && (
-                        <p className="text-gray-500 text-sm">{topper.sem}</p>
-                    )}
+                <div className="w-full min-h-[54px] mb-3 text-neutral-700 text-xs sm:text-sm space-y-0.5">
+                    {topper.batch && <p>{topper.batch}</p>}
+                    {topper.cgpa > 0 && <p>CGPA: {topper.cgpa}</p>}
+                    {topper.sem && <p>{topper.sem}</p>}
                 </div>
-                <p className="text-white font-semibold text-sm w-full bg-[#DD846E] py-[4px]">
+                <p className="text-black font-bold text-xs uppercase tracking-wider w-full bg-[#DD846E] py-1.5">
                     {category}
                 </p>
             </div>
@@ -73,13 +78,11 @@ function TopperCard({ topper, category }) {
 
 function CategoryCarousel({ category, toppers }) {
     return (
-        <div className="student-card w-full h-full card">
+        <div className="relative w-full">
             <Slider {...sliderSettings}>
                 {toppers.map((t, i) => (
-                    <div key={t._id || i} className="mx-auto">
-                        <div className="h-auto w-full">
-                            <TopperCard topper={t} category={category} />
-                        </div>
+                    <div key={t._id || i} className="px-1">
+                        <TopperCard topper={t} category={category} />
                     </div>
                 ))}
             </Slider>
@@ -91,20 +94,21 @@ export default function AchieversClient({ byCategory }) {
     const categories = Object.keys(byCategory);
 
     return (
-        <div className="container mx-auto bg-white py-8 px-4 sm:py-14 sm:px-6 h-full">
-            <div className="bg-[#e9e9e8] w-full h-full p-4 sm:p-6 rounded-lg">
-                <div className="flex justify-start w-full h-full mb-6">
-                    <h1 className="text-black font-bold font-bebasneue text-3xl sm:text-4xl lg:text-5xl">
-                        . ACHIEVERS
-                    </h1>
+        <div className="container max-w-7xl mx-auto bg-white py-10 px-4 md:px-8">
+            <div className="bg-[#F6F6F5] border border-black w-full p-6 md:p-8">
+                <div className="flex items-end border-b-2 border-black pb-3 mb-8">
+                    <span className="w-3 h-3 bg-black mb-2.5 mr-3 shrink-0" />
+                    <h2 className="text-black font-bebasneue text-3xl sm:text-4xl lg:text-5xl uppercase tracking-wide">
+                        . Achievers
+                    </h2>
                 </div>
 
                 {categories.length === 0 ? (
-                    <p className="text-gray-500 text-center py-10">
+                    <p className="text-neutral-700 text-center py-10">
                         No achievers to display yet.
                     </p>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {categories.map((category) => (
                             <CategoryCarousel
                                 key={category}
@@ -118,13 +122,12 @@ export default function AchieversClient({ byCategory }) {
                 <div className="text-center w-full pt-10">
                     <Link
                         href="/achievement/more-acheivers"
-                        className="inline-flex justify-center items-center w-full sm:w-auto px-6 py-2 text-center text-white font-bold text-[16px] bg-[#DD846E] hover:bg-[#C7745E] transition-colors duration-300 rounded-md hover:no-underline"
+                        className="inline-block bg-black text-white px-6 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-[#DD846E] hover:text-black transition-colors"
                     >
-                        LOAD MORE
+                        View All Achievers →
                     </Link>
                 </div>
             </div>
         </div>
     );
 }
-

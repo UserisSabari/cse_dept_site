@@ -11,6 +11,8 @@ export async function createAssociationMember({
     designation,
     mailId,
     imageUrl,
+    linkedinUrl = '',
+    about = '',
 }) {
     try {
         if (!(await isAuthenticated())) {
@@ -23,6 +25,8 @@ export async function createAssociationMember({
             designation,
             mailId,
             imageUrl,
+            linkedinUrl,
+            about,
         });
         await newMember.save();
         return {
@@ -55,7 +59,7 @@ export async function getAssociationMembers() {
 
 export async function updateAssociationMember(
     memberId,
-    { name, year, designation, mailId, imageUrl }
+    { name, year, designation, mailId, imageUrl, linkedinUrl = '', about = '' }
 ) {
     try {
         if (!(await isAuthenticated())) {
@@ -64,7 +68,7 @@ export async function updateAssociationMember(
         await dbConnect();
         const updatedMember = await AssociationMember.findByIdAndUpdate(
             memberId,
-            { name, year, designation, mailId, imageUrl },
+            { name, year, designation, mailId, imageUrl, linkedinUrl, about },
             { new: true }
         );
         if (!updatedMember) {

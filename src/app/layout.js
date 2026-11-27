@@ -16,12 +16,23 @@ const bebasNeue = Bebas_Neue({
 });
 
 export const metadata = {
+    metadataBase: new URL(
+        process.env.NEXT_PUBLIC_APP_URL || 'https://cse.gecskp.ac.in'
+    ),
     title: {
         default: 'CSE Department | GEC Palakkad',
         template: '%s | CSE GEC Palakkad',
     },
     description:
         'Official website of the Department of Computer Science and Engineering, Government Engineering College Palakkad. Explore academic programs, faculty, placements, research labs, events, and student achievements.',
+    openGraph: {
+        type: 'website',
+        siteName: 'CSE Department | GEC Palakkad',
+        locale: 'en_IN',
+    },
+    twitter: {
+        card: 'summary_large_image',
+    },
 };
 
 export default function RootLayout({ children }) {

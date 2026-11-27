@@ -26,12 +26,13 @@ export async function createSuccessStory({ personType, name, person, year }) {
 
 export async function getSuccessStories() {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const successStories = await SuccessStory.find({}).lean();
         return JSON.parse(JSON.stringify(successStories));
     } catch (error) {
-        console.error('Failed to fetch success stories:', error);
-        throw new Error(error.message || 'Failed to fetch success stories');
+        console.error('Failed to fetch success stories:', error.message || error);
+        return [];
     }
 }
 

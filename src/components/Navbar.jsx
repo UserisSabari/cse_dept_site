@@ -86,7 +86,7 @@ const links = [
             {
                 label: 'Courses',
                 type: 'sub-main',
-                href: '/academics',
+                href: '/academics#acad_courses',
             },
             {
                 label: 'Labs',
@@ -96,7 +96,7 @@ const links = [
             {
                 label: 'Library',
                 type: 'sub-main',
-                href: '/academics',
+                href: '/academics#acad_library',
             },
         ],
     },
@@ -108,17 +108,17 @@ const links = [
             {
                 label: 'Teaching Staffs',
                 type: 'sub-main',
-                href: '/people',
+                href: '/people?tab=teaching',
             },
             {
                 label: 'Technical Staffs',
                 type: 'sub-main',
-                href: '/people',
+                href: '/people?tab=technical',
             },
             {
                 label: 'Association Members',
                 type: 'sub-main',
-                href: '/people',
+                href: '/people?tab=association',
             },
         ],
     },
@@ -188,18 +188,22 @@ function Navbar() {
                     open ? 'bg-white' : bgBlur
                 )}
             >
-                <div className="flex justify-center items-end h-full gap-4">
+                <Link
+                    href="/"
+                    className="flex justify-center items-end h-full gap-4"
+                    onClick={() => setOpen(false)}
+                >
                     <img
                         className="block w-[94px] -translate-y-[2px]"
                         src={logo}
-                        alt="logo"
+                        alt="CSE Department GEC Palakkad"
                     />
                     {!open && (
                         <span className={twMerge('text-sm h-fit leading-tight', color)}>
                             COMPUTER SCIENCE <br /> AND ENGINEERING
                         </span>
                     )}
-                </div>
+                </Link>
                 {/* Desktop links */}
                 <nav className="hidden nav-md:block" id="desktop-nav" aria-label="Main navigation">
                     <ul className="flex nav-lg:gap-8 gap-4">
@@ -260,17 +264,42 @@ function Navbar() {
                                 <p className=" text-sm h-fit">
                                     DESIGN AND POWERED BY{' '}
                                     <Link
-                                        className="underline font-bold hover:text-blue-500"
-                                        href="#"
+                                        className="underline font-bold hover:text-[#DD846E] transition-colors"
+                                        href="/developers"
+                                        onClick={() => setOpen(false)}
                                     >
                                         CSE STUDENTS
                                     </Link>
                                 </p>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <RiInstagramFill className="text-gray-600 w-5 h-5" />
-                                <IoLogoLinkedin className="text-gray-600 w-5 h-5" />
-                                <FaGithub className="text-gray-600 w-5 h-5" />
+                            <div className="flex items-center gap-3">
+                                <a
+                                    href="https://www.instagram.com/cse_gecpkd/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="CSE Instagram"
+                                    className="text-gray-700 hover:text-[#DD846E] transition-colors"
+                                >
+                                    <RiInstagramFill className="w-5 h-5" />
+                                </a>
+                                <a
+                                    href="https://www.linkedin.com/company/csegecskp/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="CSE LinkedIn"
+                                    className="text-gray-700 hover:text-[#DD846E] transition-colors"
+                                >
+                                    <IoLogoLinkedin className="w-5 h-5" />
+                                </a>
+                                <a
+                                    href="https://github.com/csegecskp"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="CSE GitHub"
+                                    className="text-gray-700 hover:text-[#DD846E] transition-colors"
+                                >
+                                    <FaGithub className="w-5 h-5" />
+                                </a>
                             </div>
                         </div>
                     </nav>

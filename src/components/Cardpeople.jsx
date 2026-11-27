@@ -1,537 +1,451 @@
 'use client';
-import React, { Fragment, useState, useEffect } from 'react';
-import { MdKeyboardArrowDown } from 'react-icons/md';
-import { FaSquareFull } from 'react-icons/fa6';
-import { motion } from 'framer-motion';
-import { ImCross } from 'react-icons/im';
-import '@/components/nooverflow.css';
-import { cn } from '@/lib/utils';
+import React, { Suspense, useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { FaLinkedin } from 'react-icons/fa6';
+import { MdPeople } from 'react-icons/md';
 import { getFaculties } from '@/actions/faculty.action';
 import { getAssociationMembers } from '@/actions/associationmembers.action';
 import EmptyState from '@/components/ui/EmptyState';
 import { SkeletonList } from '@/components/ui/SkeletonCard';
-import { MdPeople } from 'react-icons/md';
+import { isSafeUrl } from '@/lib/security';
 
-const ExpandableCards = ({ title, item }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [isDescVisible, setIsDescVisible] = useState(null);
-    const [isHover, setIsHover] = useState(false);
-
-    const toggleVisible = (id) => {
-        setIsDescVisible(isDescVisible === id ? null : id);
-    };
-
-    const toggleExpand = () => {
-        setIsExpanded(!isExpanded);
-    };
-
+function PersonModal({ person, onClose }) {
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (e.key === 'Escape') {
-                setIsDescVisible(null);
-            }
+            if (e.key === 'Escape') onClose();
         };
-        if (isDescVisible !== null) {
-            window.addEventListener('keydown', handleKeyDown);
-            return () => window.removeEventListener('keydown', handleKeyDown);
-        }
-    }, [isDescVisible]);
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [onClose]);
+
+    if (!person) return null;
 
     return (
-        <div className="w-screen flex justify-center overflow-hidden">
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={person.name}
+            className="fixed inset-0 bg-black/60 flex justify-center items-center z-50 p-4"
+            onClick={onClose}
+        >
             <div
-                className={cn(
-                    'group w-[90%] flex flex-col justify-center transition-all duration-1000 ease-in-out bg-[#E9E9E8] p-3',
-                    { 'mb-5 mt-5': isExpanded }
-                )}
+                className="bg-white border-2 border-black w-full max-w-2xl p-6 md:p-8 flex flex-col sm:flex-row gap-6 relative text-black"
+                onClick={(e) => e.stopPropagation()}
             >
-                <div className="flex justify-between">
-                    <div
-                        onClick={toggleExpand}
-                        className={cn(
-                            'group font-bold transition-all duration-700 flex lg:text-2xl text-lg pl-5 cursor-pointer',
-                            {
-                                'text-black': isExpanded,
-                                'text-[#696969]': !isExpanded,
-                            }
-                        )}
-                    >
-                        <FaSquareFull
-                            className={cn(
-                                'translate-y-[19px] duration-700 transition-all group-hover:text-[5px] group-hover:mr-2',
-                                {
-                                    'text-[5px] mr-2 text-black': isExpanded,
-                                    'text-[0px] text-[#696969] mr-0':
-                                        !isExpanded,
-                                }
-                            )}
-                        />
-                        {title}
-                    </div>
-                    <div
-                        onClick={toggleExpand}
-                        className={cn(
-                            'transition-transform opacity-0 group-hover:opacity-100 cursor-pointer',
-                            { 'rotate-180 opacity-100': isExpanded }
-                        )}
-                    >
-                        <MdKeyboardArrowDown className="w-10 h-8 text-[#9E9E9E]" />
-                    </div>
-                </div>
-
-                <div
-                    className={cn(
-                        'transition-all duration-1000 h-auto overflow-hidden',
-                        {
-                            'opacity-100': isExpanded,
-                            'opacity-0 max-h-0': !isExpanded,
-                        }
-                    )}
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="absolute top-3 right-3 bg-black text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 hover:bg-[#DD846E] hover:text-black transition-colors"
                 >
-                    <div className="flex pb-3">
-                        <div
-                            className={cn(
-                                'no-scrollbar flex flex-wrap flex-initial max-h-full overflow-auto justify-items-start w-full transition-all duration-1000 ease-in-out gap-3 mb-3 px-5'
-                            )}
-                        >
-                            {item.map((data, key) => (
-                                <Fragment key={data._id ?? key}>
-                                    <div
-                                        className={cn(
-                                            'bg-white group/items hover:bg-[#DD846E] w-[240px] transition-all duration-800 cursor-pointer',
-                                            {
-                                                'bg-[#DD846E]':
-                                                    isDescVisible === key,
-                                            }
-                                        )}
-                                        onClick={() => toggleVisible(key)}
-                                        onMouseEnter={() => setIsHover(true)}
-                                        onMouseLeave={() => setIsHover(false)}
-                                    >
-                                        <img
-                                            className="w-full h-[300px] bg-cover bg-no-repeat bg-center object-cover group-hover/items:grayscale"
-                                            src={
-                                                data.imageUrl ||
-                                                '/images/card.jpeg'
-                                            }
-                                            alt={data.name}
-                                        />
-                                        <div className="p-3 leading-3">
-                                            <h3 className="text-xl font-bold group-hover/items:text-white">
-                                                {data.name}
-                                            </h3>
-                                            <p className="text-[#696969] group-hover/items:text-white">
-                                                {isHover
-                                                    ? 'Click to know more'
-                                                    : `${data.designation ?? ''}`}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    {isDescVisible === key && (
-                                        <div className="fixed w-screen h-screen top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] flex justify-center items-center z-[60]">
-                                            <motion.div
-                                                role="dialog"
-                                                aria-modal="true"
-                                                aria-label="Member details"
-                                                className="flex gap-5 relative w-[80%] h-[30%] lg:w-2/5 p-5 lg:h-2/4 border-solid z-[60] bg-white bg-opacity-20 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-lg"
-                                            >
-                                                <div
-                                                    className="absolute top-[-30px] gap-2 right-0 w-auto flex items-center cursor-pointer bg-white/60 p-1"
-                                                    onClick={() =>
-                                                        setIsDescVisible(null)
-                                                    }
-                                                >
-                                                    <span>Close</span>
-                                                    <ImCross className="" />
-                                                </div>
-                                                <div className="w-1/3 h-full bg-cover pr-5 border-solid border-r-2">
-                                                    <div
-                                                        className="w-full h-[65%] bg-no-repeat bg-cover bg-center"
-                                                        style={{
-                                                            backgroundImage: `url(${
-                                                                data.imageUrl ||
-                                                                '/images/card.jpeg'
-                                                            })`,
-                                                        }}
-                                                    ></div>
-                                                    <div className="w-full pt-3">
-                                                        <div className="lg:text-[1.25rem] text-[0.55rem] w-full">
-                                                            {data.name}
-                                                        </div>
-                                                        <div className="lg:text-[0.8rem] text-[0.3rem] text-[#696969] w-full">
-                                                            {data.designation}
-                                                        </div>
-                                                        <div className="lg:text-[0.8rem] text-[0.3rem] text-[#696969] w-full">
-                                                            {data.email}
-                                                        </div>
-                                                        {data.phone ? (
-                                                            <div className="lg:text-[0.8rem] text-[0.3rem] text-[#696969] w-full">
-                                                                {data.phone}
-                                                            </div>
-                                                        ) : null}
-                                                    </div>
-                                                </div>
-                                                <div className="pl-3 no-scrollbar overflow-y-auto w-2/3">
-                                                    <h3 className="lg:text-[1.25rem] text-[0.65rem] font-semibold">
-                                                        Employee Details
-                                                    </h3>
-                                                    <ul className="list-disc py-2">
-                                                        <li className="lg:text-[0.8rem] text-[0.3rem] leading-8 text-[#696969]">
-                                                            {data.employeeType}
-                                                        </li>
-                                                        <li className="lg:text-[0.8rem] text-[0.3rem] leading-8 text-[#696969]">
-                                                            Date of Joining:{' '}
-                                                            {data.dateOfJoining
-                                                                ? new Date(
-                                                                      data.dateOfJoining
-                                                                  ).toLocaleDateString(
-                                                                      'en-US',
-                                                                      {
-                                                                          year: 'numeric',
-                                                                          month: 'long',
-                                                                          day: 'numeric',
-                                                                      }
-                                                                  )
-                                                                : ''}
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </motion.div>
-                                        </div>
-                                    )}
-                                </Fragment>
-                            ))}
+                    Close
+                </button>
+                <div className="w-full sm:w-52 shrink-0 aspect-[3/4] overflow-hidden border border-black/15 bg-[#F6F6F5]">
+                    <img
+                        src={person.imageUrl || '/images/anonymous.png'}
+                        alt={person.name}
+                        onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = '/images/anonymous.png';
+                        }}
+                        className="w-full h-full object-cover object-[50%_20%]"
+                    />
+                </div>
+                <div className="flex-1 pt-2 space-y-2.5">
+                    <h3 className="font-bebasneue text-3xl tracking-wide uppercase text-black leading-none">
+                        {person.name}
+                    </h3>
+                    <p className="text-sm font-bold uppercase tracking-wider text-neutral-700">
+                        {person.designation}
+                    </p>
+                    {person.about && (
+                        <p className="text-sm text-neutral-700 leading-relaxed pt-1">
+                            {person.about}
+                        </p>
+                    )}
+                    {person.qualification && (
+                        <p className="text-sm text-neutral-700">
+                            <span className="font-bold text-black">Qualification: </span>
+                            {person.qualification}
+                        </p>
+                    )}
+                    {person.email && (
+                        <p className="text-sm text-neutral-700 break-all">
+                            <span className="font-bold text-black">Email: </span>
+                            <a href={`mailto:${person.email}`} className="underline hover:text-[#DD846E]">
+                                {person.email}
+                            </a>
+                        </p>
+                    )}
+                    {person.batch && (
+                        <p className="text-sm text-neutral-700">
+                            <span className="font-bold text-black">Batch: </span>
+                            {person.batch}
+                        </p>
+                    )}
+                    {person.year && (
+                        <p className="text-sm text-neutral-700">
+                            <span className="font-bold text-black">Academic Year: </span>
+                            {person.year}
+                        </p>
+                    )}
+                    {person.dateOfJoining && !String(person.dateOfJoining).startsWith('2020-01-01') && (
+                        <p className="text-sm text-neutral-700">
+                            <span className="font-bold text-black">Joined: </span>
+                            {new Date(person.dateOfJoining).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                            })}
+                        </p>
+                    )}
+                    {person.linkedinUrl && isSafeUrl(person.linkedinUrl) && (
+                        <div className="pt-2">
+                            <a
+                                href={person.linkedinUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white text-xs font-bold uppercase tracking-wider hover:bg-[#DD846E] hover:text-black transition-colors"
+                            >
+                                <FaLinkedin size={14} />
+                                LinkedIn Profile →
+                            </a>
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
         </div>
     );
-};
+}
 
-const AssociationCards = ({ members }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [isOpen, setIsOpen] = useState(false);
-    const [isDescVisible, setIsDescVisible] = useState(null);
-    const [isHover, setIsHover] = useState(false);
+function CardpeopleInner() {
+    const searchParams = useSearchParams();
+    const urlTab = searchParams.get('tab') || 'all';
 
-    const toggleVisible = (id) => {
-        setIsDescVisible(isDescVisible === id ? null : id);
-    };
-
-    const toggleExpand = () => {
-        setIsExpanded(!isExpanded);
-    };
-
-    useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (e.key === 'Escape') {
-                setIsDescVisible(null);
-            }
-        };
-        if (isDescVisible !== null) {
-            window.addEventListener('keydown', handleKeyDown);
-            return () => window.removeEventListener('keydown', handleKeyDown);
-        }
-    }, [isDescVisible]);
-
-    const toggleOpen = () => {
-        setIsOpen(!isOpen);
-    };
-
-    const years = [...new Set(members.map((m) => m.year))]
-        .filter(Boolean)
-        .sort((a, b) => {
-            const [startA] = a.split('-').map(Number);
-            const [startB] = b.split('-').map(Number);
-            return (startB || 0) - (startA || 0);
-        });
-
-    const [activeYear, setActiveYear] = useState('');
-    const currentYear =
-        activeYear && years.includes(activeYear)
-            ? activeYear
-            : years[0] || '2025-26';
-
-    const handleYear = (yr) => {
-        setActiveYear(yr);
-        setIsOpen(false);
-    };
-
-    const currentMembers = members.filter((m) => m.year === currentYear);
-
-    if (!members || members.length === 0) return null;
-
-    return (
-        <div className="w-screen flex justify-center overflow-hidden">
-            <div
-                className={cn(
-                    'group w-[90%] flex flex-col justify-center transition-all duration-1000 ease-in-out bg-[#E9E9E8] p-3',
-                    { 'mb-5 mt-5': isExpanded }
-                )}
-            >
-                <div className="flex justify-between">
-                    <div
-                        onClick={toggleExpand}
-                        className={cn(
-                            'group font-bold transition-all duration-700 flex lg:text-2xl text-lg pl-5 cursor-pointer',
-                            {
-                                'text-black': isExpanded,
-                                'text-[#696969]': !isExpanded,
-                            }
-                        )}
-                    >
-                        <FaSquareFull
-                            className={cn(
-                                'translate-y-[19px] duration-700 transition-all group-hover:text-[5px] group-hover:mr-2',
-                                {
-                                    'text-[5px] mr-2 text-black': isExpanded,
-                                    'text-[0px] text-[#696969] mr-0':
-                                        !isExpanded,
-                                }
-                            )}
-                        />
-                        ASSOCIATION MEMBERS
-                    </div>
-                    <div
-                        onClick={toggleExpand}
-                        className={cn(
-                            'transition-transform opacity-0 group-hover:opacity-100 cursor-pointer',
-                            { 'rotate-180 opacity-100': isExpanded }
-                        )}
-                    >
-                        <MdKeyboardArrowDown className="w-10 h-8 text-[#9E9E9E]" />
-                    </div>
-                </div>
-
-                <div
-                    className={cn(
-                        'transition-all duration-1000 h-auto overflow-hidden',
-                        {
-                            'opacity-100': isExpanded,
-                            'opacity-0 max-h-0': !isExpanded,
-                        }
-                    )}
-                >
-                    {/* Academic Year Selector */}
-                    {years.length > 0 && (
-                        <div className="pb-3 pl-5 flex gap-4 text-[#696969] items-center text-sm lg:text-base">
-                            <span className="font-semibold text-black">
-                                Academic Year:
-                            </span>
-                            <div className="relative">
-                                <button
-                                    type="button"
-                                    onClick={toggleOpen}
-                                    className="flex items-center gap-1 bg-white px-3 py-1 rounded border border-gray-300 text-black font-medium hover:border-black transition-colors"
-                                >
-                                    <span>{currentYear}</span>
-                                    <MdKeyboardArrowDown
-                                        className={cn(
-                                            'transition-transform duration-300',
-                                            { 'rotate-180': isOpen }
-                                        )}
-                                    />
-                                </button>
-                                {isOpen && years.length > 1 && (
-                                    <div className="absolute left-0 mt-1 z-20 bg-white border border-gray-300 rounded shadow-lg py-1 min-w-[120px]">
-                                        {years.map((yr) => (
-                                            <div
-                                                key={yr}
-                                                onClick={() => handleYear(yr)}
-                                                className={cn(
-                                                    'px-3 py-1 cursor-pointer hover:bg-[#DD846E] hover:text-white transition-colors text-sm',
-                                                    {
-                                                        'font-bold bg-gray-100':
-                                                            yr === currentYear,
-                                                    }
-                                                )}
-                                            >
-                                                {yr}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                            <span className="text-xs text-gray-500">
-                                ({currentMembers.length} members)
-                            </span>
-                        </div>
-                    )}
-
-                    <div className="flex pb-3">
-                        <div
-                            className={cn(
-                                'no-scrollbar flex flex-wrap flex-initial max-h-full overflow-auto justify-items-start w-full transition-all duration-1000 ease-in-out gap-3 mb-3 px-5'
-                            )}
-                        >
-                            {currentMembers.map((data, key) => (
-                                <Fragment key={data._id ?? key}>
-                                    <div
-                                        className={cn(
-                                            'bg-white group/items hover:bg-[#DD846E] w-[240px] transition-all duration-800 cursor-pointer',
-                                            {
-                                                'bg-[#DD846E]':
-                                                    isDescVisible === key,
-                                            }
-                                        )}
-                                        onClick={() => toggleVisible(key)}
-                                        onMouseEnter={() => setIsHover(true)}
-                                        onMouseLeave={() => setIsHover(false)}
-                                    >
-                                        <img
-                                            className="w-full h-[300px] bg-cover bg-no-repeat bg-center object-cover group-hover/items:grayscale"
-                                            src={
-                                                data.imageUrl ||
-                                                '/events/cse-association-execom-2026-27.jpg'
-                                            }
-                                            alt={data.name}
-                                        />
-                                        <div className="p-3 leading-3">
-                                            <h3 className="text-xl font-bold group-hover/items:text-white">
-                                                {data.name}
-                                            </h3>
-                                            <p className="text-[#696969] group-hover/items:text-white">
-                                                {isHover
-                                                    ? 'Click to know more'
-                                                    : data.designation}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    {isDescVisible === key && (
-                                        <div className="fixed w-screen h-screen top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] flex justify-center items-center z-[60]">
-                                            <motion.div
-                                                role="dialog"
-                                                aria-modal="true"
-                                                aria-label="Member details"
-                                                className="flex gap-5 relative w-[80%] h-[30%] lg:w-2/5 p-5 lg:h-2/4 border-solid z-[60] bg-white bg-opacity-20 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-lg"
-                                            >
-                                                <div
-                                                    className="absolute top-[-30px] gap-2 right-0 w-auto flex items-center cursor-pointer bg-white/60 p-1"
-                                                    onClick={() =>
-                                                        setIsDescVisible(null)
-                                                    }
-                                                >
-                                                    <span>Close</span>
-                                                    <ImCross className="" />
-                                                </div>
-                                                <div className="w-1/3 h-full bg-cover pr-5 border-solid border-r-2">
-                                                    <div
-                                                        className="w-full h-[65%] bg-no-repeat bg-cover bg-center"
-                                                        style={{
-                                                            backgroundImage: `url(${
-                                                                data.imageUrl ||
-                                                                '/events/cse-association-execom-2026-27.jpg'
-                                                            })`,
-                                                        }}
-                                                    ></div>
-                                                    <div className="w-full pt-3">
-                                                        <div className="lg:text-[1.25rem] text-[0.55rem] w-full font-bold">
-                                                            {data.name}
-                                                        </div>
-                                                        <div className="lg:text-[0.8rem] text-[0.3rem] text-[#696969] w-full">
-                                                            {data.designation}
-                                                        </div>
-                                                        {data.mailId ? (
-                                                            <div className="lg:text-[0.8rem] text-[0.3rem] text-[#696969] w-full">
-                                                                {data.mailId}
-                                                            </div>
-                                                        ) : null}
-                                                    </div>
-                                                </div>
-                                                <div className="pl-3 no-scrollbar overflow-y-auto w-2/3">
-                                                    <h3 className="lg:text-[1.25rem] text-[0.65rem] font-semibold">
-                                                        Association Member
-                                                    </h3>
-                                                    <ul className="list-disc py-2">
-                                                        <li className="lg:text-[0.8rem] text-[0.3rem] leading-8 text-[#696969]">
-                                                            Role:{' '}
-                                                            {data.designation}
-                                                        </li>
-                                                        <li className="lg:text-[0.8rem] text-[0.3rem] leading-8 text-[#696969]">
-                                                            Academic Year:{' '}
-                                                            {data.year}
-                                                        </li>
-                                                        {data.mailId && (
-                                                            <li className="lg:text-[0.8rem] text-[0.3rem] leading-8 text-[#696969]">
-                                                                Email:{' '}
-                                                                {data.mailId}
-                                                            </li>
-                                                        )}
-                                                    </ul>
-                                                </div>
-                                            </motion.div>
-                                        </div>
-                                    )}
-                                </Fragment>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-function Cardpeople() {
     const [faculties, setFaculties] = useState([]);
     const [associationMembers, setAssociationMembers] = useState([]);
+    const [selectedTab, setSelectedTab] = useState(null);
+    const activeTab = selectedTab ?? urlTab;
+    const [selectedYear, setSelectedYear] = useState('all');
+    const [selectedPerson, setSelectedPerson] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        setSelectedTab(null);
+    }, [urlTab]);
+
+    useEffect(() => {
+        let mounted = true;
         async function fetchPeopleData() {
             try {
                 const [facultyData, assocData] = await Promise.all([
                     getFaculties(),
                     getAssociationMembers(),
                 ]);
-                setFaculties(facultyData || []);
-                setAssociationMembers(assocData || []);
+                if (mounted) {
+                    setFaculties(facultyData || []);
+                    setAssociationMembers(assocData || []);
+                }
             } catch (error) {
                 console.error('Error fetching people data:', error);
             } finally {
-                setLoading(false);
+                if (mounted) setLoading(false);
             }
         }
         fetchPeopleData();
+        return () => {
+            mounted = false;
+        };
     }, []);
 
-    const groups = faculties.reduce((acc, faculty) => {
-        const type = faculty.employeeType || 'Others';
-        if (!acc[type]) acc[type] = [];
-        acc[type].push(faculty);
-        return acc;
-    }, {});
+    const teachingStaff = useMemo(
+        () =>
+            faculties.filter(
+                (f) => !(f.employeeType || '').toLowerCase().includes('technical')
+            ),
+        [faculties]
+    );
+
+    const technicalStaff = useMemo(
+        () =>
+            faculties.filter((f) =>
+                (f.employeeType || '').toLowerCase().includes('technical')
+            ),
+        [faculties]
+    );
+
+    const assocYears = useMemo(
+        () =>
+            Array.from(new Set(associationMembers.map((m) => m.year).filter(Boolean))).sort(
+                (a, b) => b.localeCompare(a)
+            ),
+        [associationMembers]
+    );
+
+    const filteredAssoc = useMemo(
+        () =>
+            selectedYear === 'all'
+                ? associationMembers
+                : associationMembers.filter((m) => m.year === selectedYear),
+        [associationMembers, selectedYear]
+    );
+
+    const tabs = [
+        { id: 'all', label: 'All' },
+        { id: 'teaching', label: `Teaching Staff (${teachingStaff.length})` },
+        { id: 'technical', label: `Technical Staff (${technicalStaff.length})` },
+        { id: 'association', label: `Association (${associationMembers.length})` },
+    ];
+
+    const showTeaching = activeTab === 'all' || activeTab === 'teaching';
+    const showTechnical = activeTab === 'all' || activeTab === 'technical';
+    const showAssoc = activeTab === 'all' || activeTab === 'association';
+
+    if (loading) {
+        return <SkeletonList variant="person" count={8} />;
+    }
+
+    if (faculties.length === 0 && associationMembers.length === 0) {
+        return (
+            <EmptyState
+                icon={<MdPeople size={64} />}
+                title="No members found"
+                description="People information will appear here once it has been added."
+            />
+        );
+    }
 
     return (
-        <div className="flex flex-col overflow-hidden min-h-[400px] mt-24">
-            {loading ? (
-                <div className="flex flex-wrap gap-3 px-5 py-10">
-                    <SkeletonList variant="person" count={6} />
-                </div>
-            ) : Object.keys(groups).length === 0 &&
-              associationMembers.length === 0 ? (
-                <EmptyState
-                    icon={<MdPeople size={64} />}
-                    title="No members found"
-                    description="People information will appear here once it has been added."
+        <div>
+            {/* Category Tabs */}
+            <div className="flex flex-wrap gap-2 pb-6 border-b border-black mb-10">
+                {tabs.map((tab) => (
+                    <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setSelectedTab(tab.id)}
+                        className={`px-4 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider border border-black transition-colors ${
+                            activeTab === tab.id
+                                ? 'bg-black text-white'
+                                : 'bg-white text-black hover:bg-[#DD846E] hover:border-[#DD846E]'
+                        }`}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
+
+            <div className="space-y-14">
+                {showTeaching && teachingStaff.length > 0 && (
+                    <section id="teaching">
+                        <div className="flex items-end border-b-2 border-black pb-3 mb-6">
+                            <span className="w-3 h-3 bg-black mb-2.5 mr-3 shrink-0" />
+                            <h2 className="font-bebasneue text-3xl md:text-4xl uppercase tracking-wide">
+                                . Teaching Staff
+                            </h2>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {teachingStaff.map((person, idx) => (
+                                <button
+                                    key={person._id || idx}
+                                    type="button"
+                                    onClick={() => setSelectedPerson(person)}
+                                    className="text-left border border-black bg-white group hover:border-[#DD846E] transition-colors flex flex-col"
+                                >
+                                    <div className="aspect-[3/4] w-full overflow-hidden border-b border-black/15 bg-[#F6F6F5]">
+                                        <img
+                                            src={person.imageUrl || '/images/anonymous.png'}
+                                            alt={person.name}
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.src = '/images/anonymous.png';
+                                            }}
+                                            className="w-full h-full object-cover object-[50%_20%] grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
+                                        />
+                                    </div>
+                                    <div className="p-4 flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <h3 className="font-bebasneue text-2xl tracking-wide uppercase text-black leading-tight group-hover:text-[#DD846E] transition-colors">
+                                                {person.name}
+                                            </h3>
+                                            <p className="text-xs sm:text-sm text-neutral-700 mt-1">
+                                                {person.designation}
+                                            </p>
+                                        </div>
+                                        <span className="mt-3 text-[11px] font-bold uppercase tracking-wider text-black/60 group-hover:text-black">
+                                            View Profile →
+                                        </span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {showTechnical && technicalStaff.length > 0 && (
+                    <section id="technical">
+                        <div className="flex items-end border-b-2 border-black pb-3 mb-6">
+                            <span className="w-3 h-3 bg-black mb-2.5 mr-3 shrink-0" />
+                            <h2 className="font-bebasneue text-3xl md:text-4xl uppercase tracking-wide">
+                                . Technical Staff
+                            </h2>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {technicalStaff.map((person, idx) => (
+                                <button
+                                    key={person._id || idx}
+                                    type="button"
+                                    onClick={() => setSelectedPerson(person)}
+                                    className="text-left border border-black bg-white group hover:border-[#DD846E] transition-colors flex flex-col"
+                                >
+                                    <div className="aspect-[3/4] w-full overflow-hidden border-b border-black/15 bg-[#F6F6F5]">
+                                        <img
+                                            src={person.imageUrl || '/images/anonymous.png'}
+                                            alt={person.name}
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.src = '/images/anonymous.png';
+                                            }}
+                                            className="w-full h-full object-cover object-[50%_20%] grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
+                                        />
+                                    </div>
+                                    <div className="p-4 flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <h3 className="font-bebasneue text-2xl tracking-wide uppercase text-black leading-tight group-hover:text-[#DD846E] transition-colors">
+                                                {person.name}
+                                            </h3>
+                                            <p className="text-xs sm:text-sm text-neutral-700 mt-1">
+                                                {person.designation}
+                                            </p>
+                                        </div>
+                                        <span className="mt-3 text-[11px] font-bold uppercase tracking-wider text-black/60 group-hover:text-black">
+                                            View Profile →
+                                        </span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {showAssoc && associationMembers.length > 0 && (
+                    <section id="association">
+                        <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-black pb-3 mb-6">
+                            <div className="flex items-end">
+                                <span className="w-3 h-3 bg-black mb-2.5 mr-3 shrink-0" />
+                                <h2 className="font-bebasneue text-3xl md:text-4xl uppercase tracking-wide">
+                                    . Association Members
+                                </h2>
+                            </div>
+                            {assocYears.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedYear('all')}
+                                        className={`px-3 py-1 text-xs font-bold uppercase tracking-wider border border-black ${
+                                            selectedYear === 'all'
+                                                ? 'bg-black text-white'
+                                                : 'bg-white text-black hover:bg-[#DD846E]'
+                                        }`}
+                                    >
+                                        All Years
+                                    </button>
+                                    {assocYears.map((yr) => (
+                                        <button
+                                            key={yr}
+                                            type="button"
+                                            onClick={() => setSelectedYear(yr)}
+                                            className={`px-3 py-1 text-xs font-bold uppercase tracking-wider border border-black ${
+                                                selectedYear === yr
+                                                    ? 'bg-black text-white'
+                                                    : 'bg-white text-black hover:bg-[#DD846E]'
+                                            }`}
+                                        >
+                                            {yr}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {filteredAssoc.map((member, idx) => {
+                                const designation = member.designation || member.role || '';
+                                return (
+                                    <button
+                                        key={member._id || idx}
+                                        type="button"
+                                        onClick={() =>
+                                            setSelectedPerson({
+                                                name: member.name,
+                                                designation,
+                                                imageUrl: member.imageUrl,
+                                                email: member.mailId,
+                                                linkedinUrl: member.linkedinUrl,
+                                                about: member.about,
+                                                batch: member.batch,
+                                                year: member.year,
+                                            })
+                                        }
+                                        className="text-left border border-black bg-white group hover:border-[#DD846E] transition-colors flex flex-col"
+                                    >
+                                        <div className="aspect-[3/4] w-full overflow-hidden border-b border-black/15 bg-[#F6F6F5]">
+                                            <img
+                                                src={member.imageUrl || '/images/anonymous.png'}
+                                                alt={member.name}
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror = null;
+                                                    e.currentTarget.src = '/images/anonymous.png';
+                                                }}
+                                                className="w-full h-full object-cover object-[50%_20%] grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
+                                            />
+                                        </div>
+                                        <div className="p-4 flex-1 flex flex-col justify-between">
+                                            <div>
+                                                <h3 className="font-bebasneue text-2xl tracking-wide uppercase text-black leading-tight group-hover:text-[#DD846E] transition-colors">
+                                                    {member.name}
+                                                </h3>
+                                                {designation && (
+                                                    <p className="text-xs sm:text-sm font-medium text-neutral-800 mt-1">
+                                                        {designation}
+                                                    </p>
+                                                )}
+                                                <div className="flex items-center gap-2 mt-2">
+                                                    {member.year && (
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider bg-black text-white px-2 py-0.5">
+                                                            {member.year}
+                                                        </span>
+                                                    )}
+                                                    {member.batch && (
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider border border-black px-2 py-0.5">
+                                                            {member.batch}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <span className="mt-3 text-[11px] font-bold uppercase tracking-wider text-black/60 group-hover:text-black">
+                                                View Details →
+                                            </span>
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </section>
+                )}
+            </div>
+
+            {selectedPerson && (
+                <PersonModal
+                    person={selectedPerson}
+                    onClose={() => setSelectedPerson(null)}
                 />
-            ) : (
-                <div className="w-full">
-                    {Object.keys(groups).map((type) => (
-                        <ExpandableCards
-                            key={type}
-                            title={type.toUpperCase()}
-                            item={groups[type]}
-                        />
-                    ))}
-                    {associationMembers.length > 0 && (
-                        <AssociationCards members={associationMembers} />
-                    )}
-                </div>
             )}
         </div>
     );
 }
 
-export default Cardpeople;
+export default function Cardpeople() {
+    return (
+        <Suspense fallback={<SkeletonList variant="person" count={8} />}>
+            <CardpeopleInner />
+        </Suspense>
+    );
+}

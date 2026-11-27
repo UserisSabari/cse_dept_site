@@ -95,6 +95,16 @@ const nextConfig = {
                 destination: '/',
                 permanent: true,
             },
+            {
+                source: '/achievement/achievers',
+                destination: '/achievement/acheivers',
+                permanent: false,
+            },
+            {
+                source: '/achievement/more-achievers',
+                destination: '/achievement/more-acheivers',
+                permanent: false,
+            },
         ];
     },
     async rewrites() {

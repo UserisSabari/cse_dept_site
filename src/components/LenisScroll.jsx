@@ -1,6 +1,23 @@
 'use client';
 
-import { ReactLenis } from 'lenis/react';
+import { useEffect } from 'react';
+import { ReactLenis, useLenis } from 'lenis/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+function LenisScrollTriggerSync() {
+    useLenis(() => {
+        ScrollTrigger.update();
+    });
+
+    useEffect(() => {
+        ScrollTrigger.refresh();
+    }, []);
+
+    return null;
+}
 
 function LenisScroll({ children }) {
     return (
@@ -12,6 +29,7 @@ function LenisScroll({ children }) {
                 smoothWheel: true,
             }}
         >
+            <LenisScrollTriggerSync />
             {children}
         </ReactLenis>
     );

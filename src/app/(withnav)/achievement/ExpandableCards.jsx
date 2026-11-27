@@ -1,195 +1,66 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { MdKeyboardArrowDown } from 'react-icons/md';
-import { FaSquareFull } from 'react-icons/fa6';
 
-const defaultPlacements = [
-    {
-        title: 'Placed at Amazon',
-        description:
-            'Explore how digital technologies are reshaping the educational landscape and enhancing learning experiences for students and educators....',
-        name: 'Jane Doe',
-        batch: '2025 Pass out Batch',
-    },
-    {
-        title: 'Placed at Amazon',
-        description:
-            'Explore how digital technologies are reshaping the educational landscape and enhancing learning experiences for students and educators....',
-        name: 'Jane Doe',
-        batch: '2025 Pass out Batch',
-    },
-    {
-        title: 'Placed at Amazon',
-        description:
-            'Explore how digital technologies are reshaping the educational landscape and enhancing learning experiences for students and educators....',
-        name: 'Jane Doe',
-        batch: '2025 Pass out Batch',
-    },
-];
+export default function ExpandableCards({ title, stories = [] }) {
+    const [isExpanded, setIsExpanded] = useState(true);
 
-const PlacementCard = ({ title, description, name, batch, isActive }) => (
-    <div className="w-full p-4 flex-col justify-end items-start gap-4 inline-flex">
-        <div
-            className={`text-base font-medium font-['Montserrat'] uppercase duration-500 transition-all ${
-                isActive ? 'text-[#DD846E]' : 'text-black'
-            }`}
-        >
-            {title}
-        </div>
-        <div
-            className={`self-stretch text-sm font-normal font-['Montserrat'] duration-500 transition-all ${
-                isActive ? 'text-[#DD846E]' : 'text-[#696969]'
-            }`}
-        >
-            {description}
-        </div>
-        <div
-            className={`self-stretch h-[0px] border-2 duration-500 transition-all ${
-                isActive ? 'border-[#DD846E]' : 'border-[#9e9e9e] '
-            }`}
-        ></div>
-        <div className="self-stretch justify-between items-end inline-flex">
-            <div className="h-[38px] justify-start items-center gap-[10px] flex">
-                <div className="w-auto h-[38px] flex-col justify-between items-start inline-flex">
-                    <div
-                        className={`self-stretch text-sm font-normal font-['Montserrat'] tracking-wide duration-500 transition-all ${
-                            isActive ? 'text-[#DD846E]' : 'text-black'
-                        }`}
-                    >
-                        {name}
-                    </div>
-                    <div
-                        className={`self-stretch text-xs font-normal font-['Montserrat'] duration-500 transition-all tracking-wide ${
-                            isActive ? 'text-[#DD846E]' : 'text-[#696969]'
-                        }`}
-                    >
-                        {batch}
-                    </div>
-                </div>
-            </div>
-            <div className="p-2 bg-[#696969] text-white hover:bg-white hover:text-[#DD846E] hover:border-[#DD846E] border-2 justify-center items-center gap-2 flex duration-500 transition-all rounded-md">
-                <p className="origin-top-left text-sm font-medium font-['Montserrat']">
-                    Read More
-                </p>
-            </div>
-        </div>
-    </div>
-);
-
-const ExpandableCards = ({ title, placements = defaultPlacements }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [cardWidth, setCardWidth] = useState('100%');
-    const [hoverIndex, setHoverIndex] = useState(null);
-
-    useEffect(() => {
-        const handleResize = () => {
-            if (window.innerWidth < 620) {
-                setCardWidth('90%');
-            } else if (window.innerWidth < 768) {
-                setCardWidth('90%');
-            } else if (window.innerWidth < 1024) {
-                setCardWidth('85%');
-            } else if (window.innerWidth < 1440) {
-                setCardWidth('80%');
-            } else {
-                setCardWidth('75%');
-            }
-        };
-
-        handleResize();
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
-    const toggleExpand = () => setIsExpanded((prev) => !prev);
-
-    const handleMouseEnter = (index) => {
-        setHoverIndex(index);
-    };
-
-    const handleMouseLeave = () => {
-        setHoverIndex(null);
-    };
+    if (!Array.isArray(stories) || stories.length === 0) {
+        return null;
+    }
 
     return (
-        <div className="w-full flex justify-center overflow-hidden">
-            <div
-                style={{ width: cardWidth }}
-                onClick={toggleExpand}
-                className={`flex flex-col justify-center transition-all duration-1000 ease-in-out bg-[#E9E9E8] p-4 sm:p-6 rounded-lg ${
-                    isExpanded ? 'mb-5' : ''
-                }`}
-            >
-                <div className="flex justify-between items-center">
-                    <div
-                        className={`font-bold transition-all duration-700 flex items-center group-hover:text-black group-hover:text-lg md:group-hover:text-xl lg:group-hover:text-2xl pl-2 md:pl-5 ${
-                            isExpanded
-                                ? 'text-black text-lg md:text-xl lg:text-2xl lg:pb-8'
-                                : 'text-black'
-                        } cursor-pointer`}
-                        style={{
-                            fontFamily: 'Bebas Neue',
-                            fontWeight: 400,
-                            lineHeight: '1.2',
-                            textAlign: 'center',
-                        }}
-                    >
-                        <FaSquareFull
-                            className={`translate-y-1 md:translate-y-[19px] duration-1000 transition-all ${
-                                isExpanded
-                                    ? 'text-[3px] md:text-[4px] lg:text-[5px] mr-1 md:mr-2'
-                                    : 'text-[0px] mr-0 text-[#696969]'
-                            }`}
-                        />
-                        <span className="text-[1.5rem]">{title}</span>
-                    </div>
-                    <div
-                        onClick={toggleExpand}
-                        className={`transition-transform opacity-0 group-hover:opacity-100 cursor-pointer ${
-                            isExpanded ? 'rotate-180 opacity-100' : ''
-                        } duration-1000 ease-in-out z-10`}
-                    >
-                        <MdKeyboardArrowDown className="w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-8 text-[#9E9E9E]" />
-                    </div>
-                </div>
-                <div
-                    className={`transition-all duration-1000 h-auto overflow-hidden ${
-                        isExpanded
-                            ? 'opacity-100 max-h-screen'
-                            : 'opacity-0 max-h-0'
-                    } px-2 md:px-5`}
+        <div className="container max-w-7xl mx-auto px-4 md:px-8 py-6">
+            <div className="border border-black bg-[#F6F6F5] p-5 md:p-6">
+                <button
+                    type="button"
+                    onClick={() => setIsExpanded((prev) => !prev)}
+                    className="w-full flex items-center justify-between text-left"
+                    aria-expanded={isExpanded}
                 >
-                    <div className="w-full flex-col justify-start items-start gap-4 inline-flex mt-4">
-                        {placements.map((placement, index) => (
-                            <React.Fragment key={index}>
-                                <div
-                                    onMouseEnter={() => handleMouseEnter(index)}
-                                    onMouseLeave={handleMouseLeave}
-                                    className="w-full"
-                                >
-                                    <PlacementCard
-                                        {...placement}
-                                        isActive={index === hoverIndex}
-                                    />
-                                </div>
-                                {index < placements.length - 1 && (
-                                    <div className="self-stretch h-[0px] border-2 border-[#696969]"></div>
-                                )}
-                            </React.Fragment>
-                        ))}
-                        <div className="self-stretch h-auto px-[69px] py-2 flex-col justify-center items-center gap-2.5 flex">
-                            <div className="w-auto h-auto p-2.5 bg-[#696969] border-2 justify-center items-center gap-[10px] inline-flex text-white hover:bg-white hover:text-[#DD846E] hover:border-[#DD846E] duration-500 transition-all rounded-sm">
-                                <p className="origin-top-left text-base font-medium font-['Montserrat']">
-                                    LOAD MORE
-                                </p>
-                            </div>
-                        </div>
+                    <div className="flex items-end">
+                        <span className="w-3 h-3 bg-black mb-2 mr-3 shrink-0" />
+                        <h2 className="font-bebasneue text-2xl md:text-4xl uppercase tracking-wide text-black">
+                            . {title}
+                        </h2>
                     </div>
-                </div>
+                    <MdKeyboardArrowDown
+                        className={`w-7 h-7 text-black transition-transform duration-300 ${
+                            isExpanded ? 'rotate-180' : ''
+                        }`}
+                    />
+                </button>
+
+                {isExpanded && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 pt-6 border-t border-black/15">
+                        {stories.map((story, idx) => (
+                            <div
+                                key={story._id || idx}
+                                className="border border-black bg-white p-5 flex flex-col justify-between hover:border-[#DD846E] transition-colors"
+                            >
+                                <div>
+                                    <h3 className="font-bebasneue text-2xl tracking-wide uppercase text-black">
+                                        {story.title}
+                                    </h3>
+                                    <p className="text-sm text-neutral-700 mt-2 leading-relaxed">
+                                        {story.description}
+                                    </p>
+                                </div>
+                                {(story.name || story.batch) && (
+                                    <div className="mt-4 pt-3 border-t border-black/15 text-xs font-bold uppercase tracking-wider text-black">
+                                        {story.name}
+                                        {story.batch && (
+                                            <span className="block text-neutral-600 font-normal mt-0.5">
+                                                {story.batch}
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );
-};
-
-export default ExpandableCards;
-
+}

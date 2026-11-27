@@ -93,13 +93,13 @@ function HoverableItem({ item }) {
             onClick={handleClick}
             className="cursor-pointer py-8 group flex flex-col md:flex-row gap-6 md:gap-10 items-start"
         >
-            <div className="relative w-full md:w-1/2 aspect-[16/9] overflow-hidden border border-black/15 bg-white">
+            <div className="relative w-full md:w-1/3 h-[240px] overflow-hidden border border-black/15 bg-[#F6F6F5]">
                 <Image
                     src={item.authorImage || '/ui/placeholder-image.jpg'}
                     alt={item.name}
-                    width={800}
-                    height={450}
-                    className="grayscale group-hover:grayscale-0 transition-all duration-300 w-full h-full object-cover"
+                    width={600}
+                    height={800}
+                    className="grayscale group-hover:grayscale-0 transition-all duration-300 w-full h-full object-contain"
                 />
             </div>
 

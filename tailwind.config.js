@@ -21,15 +21,15 @@ module.exports = withUt({
         },
         extend: {
             fontFamily: {
-                montserrat: 'var(--font-montserrat), monospace',
-                bebasneue: 'var(--font-bebasneue), monospace',
+                montserrat: 'var(--font-montserrat), sans-serif',
+                bebasneue: 'var(--font-bebasneue), sans-serif',
             },
             fontSize: {
                 '5.5xl': '3.5rem',
             },
             colors: {
-                newblue: '#0D38B1',
-                newgray: '#9E9E9E',
+                coral: '#DD846E',
+                'coral-dark': '#C7745E',
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',
                 card: {

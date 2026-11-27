@@ -9,7 +9,7 @@ const defaultAdvisors = [
         name: 'Dr. K R Remesh Babu',
         designation: 'Principal, GEC Sreekrishnapuram',
         position: 'Chairman',
-        imageUrl: '/people/anonymous.png',
+        imageUrl: '/images/anonymous.png',
     },
     {
         name: 'Prof. Helen K J',
@@ -21,19 +21,19 @@ const defaultAdvisors = [
         name: 'Dr. S. D. Madhu Kumar',
         designation: 'Professor, Dept. of CSE, NIT Calicut',
         position: 'Academic Expert',
-        imageUrl: '/people/anonymous.png',
+        imageUrl: '/images/anonymous.png',
     },
     {
         name: 'Dr. Vinod P.',
         designation: 'Principal Engineer & Technology Consultant',
         position: 'Industry Expert',
-        imageUrl: '/people/anonymous.png',
+        imageUrl: '/images/anonymous.png',
     },
     {
         name: 'Er. Anoop V.',
         designation: 'Lead Solutions Architect & Alumnus',
         position: 'Alumni Representative',
-        imageUrl: '/people/anonymous.png',
+        imageUrl: '/images/anonymous.png',
     },
 ];
 
@@ -81,22 +81,22 @@ const AboutAdvisoryBoard = () => {
                                 className="bg-[#F6F6F5] group/items hover:bg-[#DD846E] transition-all duration-500 cursor-pointer flex flex-col justify-between"
                             >
                                 <div>
-                                    <div className="w-full h-[280px] sm:h-[300px] overflow-hidden bg-gray-200">
+                                    <div className="w-full aspect-[3/4] overflow-hidden bg-[#F6F6F5]">
                                         <img
-                                            src={member.imageUrl || '/people/anonymous.png'}
+                                            src={member.imageUrl || '/images/anonymous.png'}
                                             alt={member.name}
                                             onError={(e) => {
                                                 e.currentTarget.onerror = null;
-                                                e.currentTarget.src = '/people/anonymous.png';
+                                                e.currentTarget.src = '/images/anonymous.png';
                                             }}
-                                            className="w-full h-full object-cover object-top transition-all duration-500 group-hover/items:grayscale"
+                                            className="w-full h-full object-cover object-[50%_20%] transition-all duration-500 group-hover/items:grayscale"
                                         />
                                     </div>
                                     <div className="p-4">
-                                        <h3 className="text-lg sm:text-xl font-bold text-gray-900 group-hover/items:text-white transition-colors duration-300">
+                                        <h3 className="text-lg sm:text-xl font-bold text-gray-900 group-hover/items:text-black transition-colors duration-300">
                                             {member.name}
                                         </h3>
-                                        <p className="text-xs sm:text-sm text-[#696969] group-hover/items:text-white/90 transition-colors duration-300 mt-1">
+                                        <p className="text-xs sm:text-sm text-[#696969] group-hover/items:text-black/80 transition-colors duration-300 mt-1">
                                             {member.designation}
                                         </p>
                                     </div>

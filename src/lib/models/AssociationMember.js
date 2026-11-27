@@ -21,6 +21,14 @@ const associationMemberSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    linkedinUrl: {
+        type: String,
+        default: '',
+    },
+    about: {
+        type: String,
+        default: '',
+    },
 });
 
 const AssociationMember =

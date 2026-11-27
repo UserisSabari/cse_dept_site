@@ -1,137 +1,214 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { MdKeyboardArrowDown } from 'react-icons/md';
-import { FaSquareFull } from 'react-icons/fa6';
+import React, { useEffect, useState, useMemo } from 'react';
+import { getPlacementStats } from '@/actions/placement.action';
+import EmptyState from '@/components/ui/EmptyState';
+import { MdWorkOutline } from 'react-icons/md';
 
-const ExpandableCards = ({ title }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [cardWidth, setCardWidth] = useState('100%');
+const CATEGORIES = [
+    { id: 'Company-wise', label: 'Company Wise' },
+    { id: 'Student-wise', label: 'Student Wise' },
+    { id: 'Startups', label: 'Startups / Entrepreneurship' },
+];
+
+export default function PlacementStatus() {
+    const [records, setRecords] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [activeCategory, setActiveCategory] = useState('Company-wise');
+    const [selectedBatch, setSelectedBatch] = useState('all');
+    const [selectedProgram, setSelectedProgram] = useState('all');
+    const [sortBy, setSortBy] = useState('offers'); // 'offers' | 'name'
 
     useEffect(() => {
-        const handleResize = () => {
-            if (window.innerWidth < 620) {
-                setCardWidth('90%');
-            } else if (window.innerWidth < 768) {
-                setCardWidth('90%');
-            } else if (window.innerWidth < 1024) {
-                setCardWidth('85%');
-            } else {
-                setCardWidth('85%');
-            }
+        let mounted = true;
+        getPlacementStats()
+            .then((data) => {
+                if (mounted && Array.isArray(data)) {
+                    setRecords(data);
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (mounted) setLoading(false);
+            });
+        return () => {
+            mounted = false;
         };
-
-        handleResize();
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    const toggleExpand = () => {
-        setIsExpanded(!isExpanded);
+    const availableBatches = useMemo(
+        () =>
+            Array.from(new Set(records.map((r) => r.batch).filter(Boolean))).sort(
+                (a, b) => b.localeCompare(a)
+            ),
+        [records]
+    );
+
+    const filteredRecords = useMemo(() => {
+        const list = records.filter((r) => {
+            if (r.category !== activeCategory) return false;
+            if (selectedBatch !== 'all' && r.batch !== selectedBatch) return false;
+            if (selectedProgram !== 'all' && r.program !== selectedProgram) return false;
+            return true;
+        });
+
+        return [...list].sort((a, b) => {
+            if (sortBy === 'name') {
+                return (a.companyOrStudentName || '').localeCompare(
+                    b.companyOrStudentName || ''
+                );
+            }
+            return (b.offersCount || 0) - (a.offersCount || 0);
+        });
+    }, [records, activeCategory, selectedBatch, selectedProgram, sortBy]);
+
+    const handleDownloadCsv = () => {
+        if (filteredRecords.length === 0) return;
+        const headers = ['Sl No', 'Batch', 'Program', 'Name', 'Details', 'Offers', 'Package'];
+        const rows = filteredRecords.map((r, i) => [
+            i + 1,
+            r.batch,
+            r.program,
+            `"${String(r.companyOrStudentName || '').replace(/"/g, '""')}"`,
+            `"${String(r.roleOrDetails || '').replace(/"/g, '""')}"`,
+            r.offersCount ?? 1,
+            `"${String(r.packageLpa || '').replace(/"/g, '""')}"`,
+        ]);
+        const csv = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cse-placements-${activeCategory.toLowerCase()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
     };
 
     return (
-        <div className="w-full flex justify-center overflow-hidden">
-            <div
-                style={{ width: cardWidth }}
-                onClick={toggleExpand}
-                className={`flex flex-col justify-center transition-all duration-1000 ease-in-out bg-[#E9E9E8] p-3 sm:p-5 ${
-                    isExpanded ? 'mb-5' : ''
-                }`}
-            >
-                <div className="flex justify-between items-center">
-                    <div
-                        className={`font-bold transition-all duration-700 flex items-center group-hover:text-black group-hover:text-lg md:group-hover:text-xl lg:group-hover:text-2xl pl-2 md:pl-5 ${
-                            isExpanded
-                                ? 'text-black text-lg md:text-xl lg:text-2xl lg:pb-8'
-                                : 'text-black'
-                        } cursor-pointer`}
-                        style={{
-                            fontFamily: 'Bebas Neue',
-                            fontWeight: 400,
-                            lineHeight: '1.2',
-                            textAlign: 'center',
-                        }}
-                    >
-                        <FaSquareFull
-                            className={`translate-y-1 md:translate-y-[19px] duration-1000 transition-all ${
-                                isExpanded
-                                    ? 'text-[3px] md:text-[4px] lg:text-[5px] mr-1 md:mr-2'
-                                    : 'text-[0px] mr-0 text-[#696969]'
-                            }`}
-                        />
-                        <span className="text-[1.5rem]">{title}</span>
-                    </div>
-                    <div
-                        onClick={toggleExpand}
-                        className={`transition-transform opacity-0 group-hover:opacity-100 cursor-pointer ${
-                            isExpanded ? 'rotate-180 opacity-100' : ''
-                        } duration-1000 ease-in-out z-10`}
-                    >
-                        <MdKeyboardArrowDown className="w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-8 text-[#9E9E9E]" />
-                    </div>
-                </div>
-                <div
-                    className={`transition-all duration-1000 h-auto overflow-hidden ${
-                        isExpanded
-                            ? 'opacity-100 max-h-screen'
-                            : 'opacity-0 max-h-0'
-                    } px-2 md:px-5`}
-                >
-                    <div className="pb-2 pl-2 md:pl-5 text-xs md:text-sm lg:text-base">
-                        BTech &nbsp; Mtech &nbsp; Phd
-                    </div>
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-                        <div className="pb-2 pl-2 md:pl-5 text-[#696969] text-xs md:text-sm lg:text-base">
-                            Year &nbsp; 2024 &nbsp; Batch
-                        </div>
-                        <button className="w-full md:w-[151.19px] h-[38px] py-2 px-4 text-white bg-[#696969] text-xs md:text-sm lg:text-base mt-2 md:mt-0">
-                            Download
-                        </button>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full mt-5 border-black border-[1px] text-[#696969] text-xs md:text-sm lg:text-base">
-                            <thead className="bg-[#E9E9E8]">
-                                <tr>
-                                    <th className="p-2">SI NO</th>
-                                    <th className="p-2">COMPANY NAME</th>
-                                    <th className="p-2">NUMBER OF OFFER</th>
-                                </tr>
-                            </thead>
-                            <tbody className="text-[#696969] text-center">
-                                <tr>
-                                    <td className="p-2">1</td>
-                                    <td className="p-2">TCS</td>
-                                    <td className="p-2">12</td>
-                                </tr>
-                                <tr>
-                                    <td className="p-2">2</td>
-                                    <td className="p-2">Cognizant</td>
-                                    <td className="p-2">8</td>
-                                </tr>
-                                <tr>
-                                    <td className="p-2">3</td>
-                                    <td className="p-2">QBurst</td>
-                                    <td className="p-2">5</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+        <section className="container max-w-7xl mx-auto px-4 md:px-8 py-12">
+            <div className="flex items-end border-b-2 border-black pb-3 mb-8">
+                <span className="w-3 h-3 bg-black mb-2.5 mr-3 shrink-0" />
+                <h2 className="font-bebasneue text-3xl md:text-5xl uppercase tracking-wide text-black">
+                    . Placement Records
+                </h2>
             </div>
-        </div>
-    );
-};
 
-function PlacementStatus() {
-    return (
-        <div className="flex flex-col justify-center items-center overflow-hidden w-full">
-            <div className="w-full space-y-0">
-                <ExpandableCards title="COMPANY WISE PLACEMENT" />
-                <ExpandableCards title="STUDENTS WISE PLACEMENT" />
-                <ExpandableCards title="STARTUPS/ENTREPRENEURSHIP" />
+            {/* Category Tabs + Controls */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-black mb-6">
+                <div className="flex flex-wrap gap-2">
+                    {CATEGORIES.map((cat) => (
+                        <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setActiveCategory(cat.id)}
+                            className={`px-4 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider border border-black transition-colors ${
+                                activeCategory === cat.id
+                                    ? 'bg-black text-white'
+                                    : 'bg-white text-black hover:bg-[#DD846E] hover:border-[#DD846E]'
+                            }`}
+                        >
+                            {cat.label}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <select
+                        aria-label="Filter by Batch"
+                        value={selectedBatch}
+                        onChange={(e) => setSelectedBatch(e.target.value)}
+                        className="px-3 py-2 text-xs font-bold uppercase tracking-wider border border-black bg-white text-black"
+                    >
+                        <option value="all">All Batches</option>
+                        {availableBatches.map((b) => (
+                            <option key={b} value={b}>
+                                Batch {b}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        aria-label="Filter by Programme"
+                        value={selectedProgram}
+                        onChange={(e) => setSelectedProgram(e.target.value)}
+                        className="px-3 py-2 text-xs font-bold uppercase tracking-wider border border-black bg-white text-black"
+                    >
+                        <option value="all">All Programmes</option>
+                        <option value="B.Tech">B.Tech</option>
+                        <option value="M.Tech">M.Tech</option>
+                        <option value="Ph.D.">Ph.D.</option>
+                    </select>
+
+                    <select
+                        aria-label="Sort placement records"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="px-3 py-2 text-xs font-bold uppercase tracking-wider border border-black bg-white text-black"
+                    >
+                        <option value="offers">Sort: Highest Offers</option>
+                        <option value="name">Sort: A–Z</option>
+                    </select>
+
+                    <button
+                        type="button"
+                        onClick={handleDownloadCsv}
+                        disabled={filteredRecords.length === 0}
+                        className="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-black text-white hover:bg-[#DD846E] hover:text-black disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                        Export CSV
+                    </button>
+                </div>
             </div>
-        </div>
+
+            {loading ? (
+                <p className="py-10 text-sm text-neutral-600 uppercase tracking-wider">
+                    Loading placement records...
+                </p>
+            ) : filteredRecords.length === 0 ? (
+                <EmptyState
+                    icon={<MdWorkOutline size={56} />}
+                    title="No placement records available"
+                    description="Verified batch-wise placement data will appear here once uploaded by the placement cell."
+                />
+            ) : (
+                <div className="overflow-x-auto border border-black">
+                    <table className="w-full text-left text-xs md:text-sm">
+                        <thead className="bg-black text-white uppercase tracking-wider">
+                            <tr>
+                                <th className="p-3">Sl No</th>
+                                <th className="p-3">Batch</th>
+                                <th className="p-3">Programme</th>
+                                <th className="p-3">
+                                    {activeCategory === 'Student-wise'
+                                        ? 'Student Name'
+                                        : activeCategory === 'Startups'
+                                        ? 'Venture / Founder'
+                                        : 'Company Name'}
+                                </th>
+                                <th className="p-3">Details / Role</th>
+                                <th className="p-3">Offers</th>
+                                <th className="p-3">Package</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-black/15">
+                            {filteredRecords.map((row, idx) => (
+                                <tr key={row._id || idx} className="hover:bg-[#F6F6F5]">
+                                    <td className="p-3 font-semibold">{idx + 1}</td>
+                                    <td className="p-3">{row.batch}</td>
+                                    <td className="p-3">{row.program}</td>
+                                    <td className="p-3 font-bold text-black">
+                                        {row.companyOrStudentName}
+                                    </td>
+                                    <td className="p-3 text-neutral-700">
+                                        {row.roleOrDetails || '—'}
+                                    </td>
+                                    <td className="p-3 font-semibold">{row.offersCount ?? 1}</td>
+                                    <td className="p-3">{row.packageLpa || '—'}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </section>
     );
 }
-
-export default PlacementStatus;

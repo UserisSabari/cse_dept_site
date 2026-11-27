@@ -116,6 +116,8 @@ const CourseForm = ({ initialData, onSuccess, onCancel, refreshCourses }) => {
             <div className="space-y-2">
                 <p className="text-sm font-medium">PDF</p>
                 <UploadCard
+                    endpoint="pdfUploader"
+                    isPdf
                     value={pdfUrl}
                     onChange={(url) => setValue('pdfUrl', url)}
                     label="PDF"

@@ -29,6 +29,9 @@ export async function getFaculties() {
 
 export async function getFacultyById(facultyId) {
     try {
+        if (!(await isAuthenticated())) {
+            throw new Error('Unauthorized');
+        }
         await dbConnect();
         const faculty = await Faculty.findById(facultyId).lean();
         if (!faculty) {
