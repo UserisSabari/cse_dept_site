@@ -2,6 +2,7 @@
 const upcomingEvents = [
     {
         id: 1,
+        academicYear: '2025-26',
         title: 'HACKZERO : A Hackathon for CSE Students',
         mode: 'Offline',
         date: 'July 30, 2026',
@@ -17,6 +18,7 @@ const upcomingEvents = [
     },
     {
         id: 2,
+        academicYear: '2025-26',
         title: 'Research Paper Writing & Publishing Workshop',
         mode: 'Online',
         date: 'September 09, 2026',
@@ -40,6 +42,7 @@ const upcomingEvents = [
 const pastEvents = [
     {
         id: 1,
+        academicYear: '2025-26',
         title: 'CSE Association Inauguration 2026',
         description:
             'The formal inauguration of the Computer Science & Engineering Association for the academic year 2025-26 held at CSE UG Seminar Hall. Inaugurated by Prof. Helen K J (HoD, CSE) with presidential address by Principal Dr. K R Remesh Babu and roadmap presented by Association Chair Sabari S and Secretary Navami B R.',
@@ -58,6 +61,7 @@ const pastEvents = [
     },
     {
         id: 2,
+        academicYear: '2025-26',
         title: 'CSE 2022-26 Batch Farewell',
         description:
             'A formal farewell ceremony ("Tassels & Tears") hosted by the CSE Association to honor and celebrate the achievements, contributions, and memories of the graduating B.Tech batch of 2022–2026 at GEC Palakkad.',
@@ -73,6 +77,7 @@ const pastEvents = [
     },
     {
         id: 3,
+        academicYear: '2025-26',
         title: 'Crack the GATE Exam',
         description:
             'A technical guidance session organized by the CSE Department featuring alumnus Shankar Vinayak (currently pursuing M.Tech at IIT Madras). Covered structural pattern of the GATE exam, syllabus priorities, subject-wise weightage, and time-management strategies.',
@@ -93,6 +98,7 @@ const pastEvents = [
     },
     {
         id: 4,
+        academicYear: '2025-26',
         title: "Let's Git It - Git & GitHub Tutorial",
         description:
             'A technical workshop organized in collaboration with Void Minds, led by Muhammad Fahad. The session focused on the fundamentals of version control systems, repository initialization, commit tracking, branch management, and conflict resolution.',
@@ -108,6 +114,7 @@ const pastEvents = [
     },
     {
         id: 5,
+        academicYear: '2025-26',
         title: 'GATEway to Opportunities: Awareness Session on GATE',
         description:
             'An expert-led awareness session featuring Prof. Soni P, Assistant Professor at GEC Thrissur, highlighting GATE as a gateway to postgraduate studies at premier institutions and recruitment in major PSUs.',
@@ -128,6 +135,7 @@ const pastEvents = [
     },
     {
         id: 6,
+        academicYear: '2025-26',
         title: 'Interview Preparation Session with GeeksforGeeks',
         description:
             'An online interview preparation workshop featuring Mallesham Devasane (Associate Director at GeeksforGeeks), covering technical interview readiness, algorithmic problem-solving techniques, and resume building.',
@@ -147,5 +155,38 @@ const pastEvents = [
         registrationLink: null,
     },
 ];
+
+export function getAcademicYear(dateInput) {
+    if (!dateInput) return '2025-26';
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return '2025-26';
+    const year = d.getFullYear();
+    const month = d.getMonth();
+    // All 2026 events before a new association is formed belong to the 2025-26 association
+    if (year === 2026 || (year === 2025 && month >= 5)) {
+        return '2025-26';
+    }
+    if (month >= 5) {
+        return `${year}-${String(year + 1).slice(-2)}`;
+    }
+    return `${year - 1}-${String(year).slice(-2)}`;
+}
+
+export function getNormalizedFallbackEvents() {
+    const mapFallback = (prefix) => (e) => ({
+        _id: `${prefix}-${e.id}`,
+        name: e.title,
+        details: e.description,
+        mode: e.mode || 'Offline',
+        date: e.date,
+        academicYear: e.academicYear || getAcademicYear(e.date),
+        posters: [e.image || '/ui/placeholder-image.jpeg'],
+        regLinks: [e.registrationLink || ''],
+    });
+    return [
+        ...upcomingEvents.map(mapFallback('upcoming')),
+        ...pastEvents.map(mapFallback('past')),
+    ];
+}
 
 export { upcomingEvents, pastEvents };

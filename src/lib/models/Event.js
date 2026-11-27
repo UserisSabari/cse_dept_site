@@ -18,6 +18,10 @@ const eventSchema = new mongoose.Schema({
         enum: ['Online', 'Offline', 'Hybrid'],
         default: 'Offline',
     },
+    academicYear: {
+        type: String,
+        trim: true,
+    },
     posters: [
         {
             type: String,

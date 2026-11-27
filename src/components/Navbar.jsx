@@ -125,18 +125,18 @@ const links = [
     {
         label: 'Activities',
         type: 'main',
-        href: '/activity/events',
+        href: '/activity',
         node: [
             {
                 label: 'Events',
                 type: 'sub-main',
                 href: '/activity/events',
             },
-            {
-                label: 'Blogs',
-                type: 'sub-main',
-                href: '/activity/blog',
-            },
+            // {
+            //     label: 'Blogs',
+            //     type: 'sub-main',
+            //     href: '/activity/blog',
+            // },
             {
                 label: 'Magazine/Newsletter',
                 type: 'sub-main',

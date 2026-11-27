@@ -26,6 +26,7 @@ export const eventSchema = z.object({
         .transform((val) => (val instanceof Date ? val.toISOString() : String(val))),
     details: z.string().trim().min(1, 'Details are required'),
     mode: z.string().trim().min(1, 'Mode is required'),
+    academicYear: z.string().trim().optional().default(''),
     posters: z.array(z.string()).optional().default([]),
     regLinks: z
         .union([z.string(), z.array(z.string())])

@@ -5,10 +5,9 @@ import { getMagazines } from '@/actions/magazine.action';
 import Modal from './modal';
 import ColoredSection from '../../../../components/ColoredSection';
 import FlipBook from './FlipBook';
+import { isSafeUrl } from '@/lib/security';
 
-const EventCard = ({ event, onCardClick }) => {
-    const [isHovered, setIsHovered] = useState(false);
-
+const MagazineCard = ({ event, onCardClick }) => {
     const handleClick = () => {
         if (event.pdf) {
             onCardClick(event.pdf);
@@ -17,103 +16,72 @@ const EventCard = ({ event, onCardClick }) => {
 
     return (
         <div
-            className="border flex flex-col md:flex-row px-4 md:px-10 py-6 md:py-9 cursor-pointer"
+            className="border border-black bg-white flex flex-col md:flex-row p-5 md:p-6 gap-6 cursor-pointer group hover:border-[#DD846E] transition-colors"
             onClick={handleClick}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
         >
-            <div className="h-auto w-full md:w-auto overflow-hidden mb-4 md:mb-0">
+            <div className="aspect-[3/4] w-full md:w-[200px] shrink-0 overflow-hidden border border-black/15">
                 <img
                     src={event.image || "/events/quanta'22.png"}
                     alt={event.title}
                     width={500}
                     height={500}
-                    className={`object-cover w-full h-48 md:h-auto transition duration-300 ${
-                        isHovered ? '' : 'grayscale'
-                    }`}
+                    className="object-cover w-full h-full grayscale group-hover:grayscale-0 transition duration-300"
                 />
             </div>
 
-            <div className="px-0 md:px-4 flex flex-col justify-between">
-                <div className="flex mb-2 text-black">
-                    <span
-                        className={`font-bold text-lg md:text-[22px] transition duration-500 ${
-                            isHovered ? 'opacity-100' : 'opacity-0'
-                        }`}
-                    >
-                        .
-                    </span>
-                    <h2
-                        className={`font-bold text-lg md:text-[22px] transition duration-500 ${
-                            isHovered ? 'translate-x-2' : ''
-                        }`}
-                    >
-                        {event.title}
-                    </h2>
+            <div className="flex flex-col justify-between flex-1">
+                <div>
+                    <div className="flex items-end mb-2 text-black">
+                        <span className="w-2 h-2 bg-black mb-2 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <h3 className="font-bebasneue text-2xl md:text-3xl tracking-wide uppercase group-hover:text-[#DD846E] group-hover:translate-x-1 transition-all duration-300">
+                            {event.title}
+                        </h3>
+                    </div>
+
+                    <p className="text-sm md:text-base text-black/75 leading-relaxed mt-2">
+                        {event.description}
+                    </p>
                 </div>
 
-                <p
-                    className={`text-base md:text-[20px] transition duration-500 ${
-                        isHovered ? 'text-red-500' : 'text-gray-600'
-                    }`}
-                >
-                    {event.description}
-                </p>
-                <div>
-                    <hr
-                        className="w-full md:w-[400px] my-4 border-black mx-auto transition duration-500"
-                        style={{ borderColor: isHovered ? 'red' : 'black' }}
-                    />
-                </div>
-                <div className="flex flex-col md:flex-row justify-between mb-4">
-                    <div className="mb-2 md:mb-0">
-                        <p className="text-gray-800 text-base md:text-[18px] font-semibold">
+                <div className="mt-6 pt-4 border-t border-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p className="text-xs uppercase font-bold tracking-wider text-black/60">
                             Published In
                         </p>
-                        <p
-                            className={`text-base md:text-[18px] transition duration-500 ${
-                                isHovered ? 'text-red-500' : 'text-gray-600'
-                            }`}
-                        >
+                        <p className="text-sm md:text-base font-bold text-black group-hover:text-[#DD846E] transition-colors">
                             {event.date}
                         </p>
                     </div>
-                    <div>
-                        <button
-                            type="button"
-                            className={`text-white text-base md:text-[18px] px-4 py-2 transition duration-500 rounded w-full md:w-auto ${
-                                isHovered ? 'bg-red-500' : 'bg-gray-500'
-                            }`}
-                        >
-                            READ
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        className="bg-black text-white text-xs md:text-sm font-bold uppercase tracking-wider px-5 py-2 group-hover:bg-[#DD846E] transition-colors w-full sm:w-auto"
+                    >
+                        READ →
+                    </button>
                 </div>
             </div>
         </div>
     );
 };
 
-const EventsSection = ({ title, events, onCardClick }) => {
+const MagazineSection = ({ title, events, onCardClick, gridClass = 'grid-cols-1 md:grid-cols-2' }) => {
     const [visibleEvents, setVisibleEvents] = useState(4);
 
     const loadMore = () => {
-        setVisibleEvents((prevVisible) =>
-            Math.min(prevVisible + 4, events.length)
-        );
+        setVisibleEvents((prevVisible) => Math.min(prevVisible + 4, events.length));
     };
 
     return (
-        <div className="container mx-auto py-8 px-4 md:px-0">
-            <div className="w-full h-full flex justify-start items-end pt-8">
-                <span className="w-2 h-2 md:w-3 md:h-3 bg-black mb-3 md:mb-5 mr-2 md:mr-3"></span>
-                <h2 className="uppercase text-3xl md:text-[48px] font-bold">
-                    {title}
+        <div className="py-8">
+            <div className="w-full flex justify-start items-end mb-6">
+                <span className="w-3 h-3 bg-black mb-3 mr-3"></span>
+                <h2 className="uppercase text-[30px] md:text-[42px] font-bold font-bebasneue tracking-wide text-black">
+                    . {title}
                 </h2>
             </div>
-            <div className="grid grid-cols-1 gap-6 md:gap-0 md:grid-cols-2">
+            <div className={`grid ${gridClass} gap-6 md:gap-8`}>
                 {events.slice(0, visibleEvents).map((event, index) => (
-                    <EventCard
+                    <MagazineCard
                         key={event.id || index}
                         event={event}
                         onCardClick={onCardClick}
@@ -121,10 +89,10 @@ const EventsSection = ({ title, events, onCardClick }) => {
                 ))}
             </div>
             {visibleEvents < events.length && (
-                <div className="text-center mt-6">
+                <div className="text-center mt-8">
                     <button
                         type="button"
-                        className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded transition duration-300"
+                        className="bg-black hover:bg-[#DD846E] text-white text-xs md:text-sm font-bold uppercase tracking-wider px-6 py-2.5 transition-colors"
                         onClick={loadMore}
                     >
                         Load More
@@ -169,7 +137,6 @@ export default function Page() {
                         (m) => !m.category.toLowerCase().includes('newsletter')
                     );
 
-                    // If DB has items, prioritize DB and supplement with static
                     if (depts.length > 0) {
                         setDepartmentMagazines([...depts, ...staticDepartmentMagazine]);
                     }
@@ -185,15 +152,15 @@ export default function Page() {
     }, []);
 
     const handleCardClick = (pdf) => {
-        if (!pdf) return;
-        if (pdf.endsWith('.pdf')) {
+        if (!pdf || typeof pdf !== 'string') return;
+        const isLocalPath = pdf.startsWith('/') && !pdf.startsWith('//');
+        if (!isLocalPath && !isSafeUrl(pdf)) return;
+
+        if (pdf.endsWith('.pdf') || isLocalPath) {
             setSelectedPdf(pdf);
             setShowModal(true);
-        } else if (pdf.startsWith('http://') || pdf.startsWith('https://')) {
-            window.open(pdf, '_blank');
         } else {
-            setSelectedPdf(pdf);
-            setShowModal(true);
+            window.open(pdf, '_blank', 'noopener,noreferrer');
         }
     };
 
@@ -204,42 +171,37 @@ export default function Page() {
 
     return (
         <ColoredSection color="BLACK">
-            <div>
-                <div className="bg-[#e9e8e9]">
-                    <div className="container mx-auto w-full h-[200px] md:h-[350px] flex justify-start items-end pb-4 md:pb-8 px-4 md:px-0">
-                        <span className="w-2 h-2 md:w-3 md:h-3 bg-black mb-3 md:mb-5 mr-2 md:mr-3"></span>
-                        <h1 className="uppercase text-3xl md:text-[48px] font-bold">
-                            MAGAZINE - NEWSLETTERS
-                        </h1>
+            <div className="min-h-screen bg-white text-black">
+                <div className="bg-white border-b-2 border-black">
+                    <div className="container mx-auto w-full pt-28 pb-10 px-4 md:px-8">
+                        <div className="flex items-end mb-3">
+                            <span className="w-3 h-3 bg-black mb-3 mr-3"></span>
+                            <h1 className="uppercase text-[40px] md:text-[56px] leading-none font-bold font-bebasneue tracking-wide text-black">
+                                Magazine &amp; Newsletters
+                            </h1>
+                        </div>
+                        <p className="text-black/70 text-sm md:text-base max-w-2xl">
+                            Annual department magazines, association reports, and postgraduate newsletters.
+                        </p>
                     </div>
                 </div>
-                <div className="bg-white container mx-auto">
-                    <EventsSection
+
+                <div className="bg-white container mx-auto px-4 md:px-8 py-4">
+                    <MagazineSection
                         title="Department Magazine"
                         events={departmentMagazines}
                         onCardClick={handleCardClick}
+                        gridClass="grid-cols-1 md:grid-cols-2"
                     />
-                    <div className="container mx-auto py-8 px-4 md:px-0">
-                        <div className="w-full h-full flex justify-start items-end pt-8">
-                            <span className="w-2 h-2 md:w-3 md:h-3 bg-black mb-3 md:mb-5 mr-2 md:mr-3"></span>
-                            <h2 className="uppercase text-3xl md:text-[48px] font-bold">
-                                PG Newsletter
-                            </h2>
-                        </div>
-                        <div className="grid grid-cols-1 gap-6">
-                            {pgNewsletters.map((event, index) => (
-                                <EventCard
-                                    key={event.id || index}
-                                    event={event}
-                                    onCardClick={handleCardClick}
-                                />
-                            ))}
-                        </div>
-                    </div>
+                    <MagazineSection
+                        title="PG Newsletter"
+                        events={pgNewsletters}
+                        onCardClick={handleCardClick}
+                        gridClass="grid-cols-1"
+                    />
                 </div>
             </div>
 
-            {/* Modal for FlipBook */}
             {showModal && selectedPdf && (
                 <Modal onClose={closeModal}>
                     {selectedPdf.endsWith('.pdf') ? (

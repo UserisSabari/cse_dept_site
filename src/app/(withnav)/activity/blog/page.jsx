@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { getBlogs } from '@/actions/blog.action';
+import { data as staticBlogs } from './content';
+import ColoredSection from '../../../../components/ColoredSection';
 import EmptyState from '@/components/ui/EmptyState';
 import { SkeletonList } from '@/components/ui/SkeletonCard';
 import { MdArticle } from 'react-icons/md';
@@ -15,7 +17,21 @@ export default function Page() {
         async function fetchBlogs() {
             try {
                 const blogsData = await getBlogs();
-                setData(blogsData);
+                if (Array.isArray(blogsData) && blogsData.length > 0) {
+                    setData(blogsData);
+                } else {
+                    setData(
+                        staticBlogs.map((b) => ({
+                            _id: String(b.id),
+                            name: b.head,
+                            type: b.year || 'Article',
+                            authorName: b.name,
+                            authorPosition: b.year || '',
+                            authorImage: b.img,
+                            createdAt: b.date,
+                        }))
+                    );
+                }
             } catch (error) {
                 console.error('Error fetching blogs:', error);
             } finally {
@@ -27,33 +43,45 @@ export default function Page() {
     }, []);
 
     return (
-        <div>
-            <div className="bg-[#e9e8e9]">
-                <div className="container mx-auto w-full h-[250px] md:h-[350px] flex justify-start items-end pb-8 px-4 md:px-8">
-                    <span className="w-3 h-3 bg-black mb-5 mr-3"></span>
-                    <h1 className="uppercase text-[32px] md:text-[48px] font-bold">
-                        Blogs
-                    </h1>
+        <ColoredSection color="BLACK">
+            <div className="min-h-screen bg-white text-black">
+                <div className="bg-white border-b-2 border-black">
+                    <div className="container mx-auto w-full pt-28 pb-10 px-4 md:px-8">
+                        <div className="flex items-end mb-3">
+                            <span className="w-3 h-3 bg-black mb-3 mr-3"></span>
+                            <h1 className="uppercase text-[40px] md:text-[56px] leading-none font-bold font-bebasneue tracking-wide text-black">
+                                Blogs
+                            </h1>
+                        </div>
+                        <p className="text-black/70 text-sm md:text-base max-w-2xl">
+                            Technical articles, tutorials, and perspectives written by students and faculty of CSE.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="container mx-auto px-4 md:px-8 py-8">
+                    {loading ? (
+                        <SkeletonList variant="blog" count={3} />
+                    ) : data.length === 0 ? (
+                        <EmptyState
+                            icon={<MdArticle size={64} />}
+                            title="No blogs yet"
+                            description="Check back soon — new articles and posts are on their way."
+                        />
+                    ) : (
+                        <div className="divide-y divide-black">
+                            {data.map((item) => (
+                                <HoverableItem key={item._id} item={item} />
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
-
-            {loading ? (
-                <SkeletonList variant="blog" count={3} />
-            ) : data.length === 0 ? (
-                <EmptyState
-                    icon={<MdArticle size={64} />}
-                    title="No blogs yet"
-                    description="Check back soon — new articles and posts are on their way."
-                />
-            ) : (
-                data.map((item) => <HoverableItem key={item._id} item={item} />)
-            )}
-        </div>
+        </ColoredSection>
     );
 }
 
 function HoverableItem({ item }) {
-    const [isHover, setHover] = useState(false);
     const router = useRouter();
 
     const handleClick = () => {
@@ -61,86 +89,58 @@ function HoverableItem({ item }) {
     };
 
     return (
-        <div onClick={handleClick} className="cursor-pointer">
-            <div
-                className="container mx-auto flex flex-col md:flex-row space-y-8 md:space-y-0 md:space-x-10 pt-10 px-4 md:px-8"
-                onMouseEnter={() => setHover(true)}
-                onMouseLeave={() => setHover(false)}
-            >
-                <div className="bg-slate-500 relative w-full md:w-1/2 h-auto">
-                    <Image
-                        src={item.authorImage || '/ui/placeholder-image.jpg'}
-                        alt={item.name}
-                        width={800}
-                        height={400}
-                        className={`${
-                            isHover ? '' : 'grayscale'
-                        } transition-all duration-300 w-full object-cover`}
-                    />
-                </div>
-                <div className="w-full md:w-1/2">
-                    <div className="flex mb-5 mt-5 justify-start items-end">
-                        <span
-                            className={`dot w-1 h-1 bg-black mb-2 ${
-                                isHover ? 'block' : 'hidden'
-                            } transition-opacity duration-400`}
-                        ></span>
-                        <h2
-                            className={`text-xl md:text-2xl ${
-                                isHover ? 'translate-x-3' : ''
-                            } transition-transform duration-300 font-semibold`}
-                        >
+        <div
+            onClick={handleClick}
+            className="cursor-pointer py-8 group flex flex-col md:flex-row gap-6 md:gap-10 items-start"
+        >
+            <div className="relative w-full md:w-1/2 aspect-[16/9] overflow-hidden border border-black/15 bg-white">
+                <Image
+                    src={item.authorImage || '/ui/placeholder-image.jpg'}
+                    alt={item.name}
+                    width={800}
+                    height={450}
+                    className="grayscale group-hover:grayscale-0 transition-all duration-300 w-full h-full object-cover"
+                />
+            </div>
+
+            <div className="w-full md:w-1/2 flex flex-col justify-between self-stretch">
+                <div>
+                    <span className="inline-block text-xs font-bold uppercase tracking-wider border border-black px-2.5 py-0.5 mb-3 group-hover:border-[#DD846E] group-hover:text-[#DD846E] transition-colors">
+                        {item.type}
+                    </span>
+
+                    <div className="flex items-end mb-3">
+                        <span className="w-2 h-2 bg-black mb-2 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <h2 className="font-bebasneue text-3xl md:text-4xl tracking-wide uppercase text-black group-hover:text-[#DD846E] group-hover:translate-x-1 transition-all duration-300">
                             {item.name}
                         </h2>
                     </div>
-                    <pre
-                        className={`${
-                            isHover ? 'text-[#dc856e]' : 'text-[#000000]'
-                        } transition-colors duration-300 text-[16px] md:text-[20px]`}
-                    >
-                        {item.type}
-                    </pre>
-                    <div className="bg-black w-full border border-black mt-6">
-                        {' '}
-                    </div>
-                    <div className="flex flex-col md:flex-row justify-between mt-5">
-                        <div className="flex gap-5">
-                            <div
-                                className={`text-xl md:text-2xl mt-3 w-10 h-10 ${
-                                    isHover
-                                        ? 'text-[#dc856e]'
-                                        : 'text-[#000000]'
-                                }`}
-                            >
-                                {/* Simple text icon based on type */}
-                                {item.type.charAt(0).toUpperCase()}
-                            </div>
-                            <div className="mt-3">
-                                <p className="text-sm md:text-base font-medium">
-                                    {item.authorName}
-                                </p>
-                                <p
-                                    className={`${
-                                        isHover
-                                            ? 'text-[#dc856e]'
-                                            : 'text-[#000000]'
-                                    } text-xs md:text-sm`}
-                                >
-                                    {item.authorPosition}
-                                </p>
-                            </div>
+
+                    <p className="text-sm md:text-base text-black/70">
+                        Read the full post by {item.authorName}.
+                    </p>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 border border-black flex items-center justify-center font-bebasneue text-lg bg-black text-white group-hover:bg-[#DD846E] group-hover:border-[#DD846E] transition-colors">
+                            {item.type ? item.type.charAt(0).toUpperCase() : 'B'}
                         </div>
-                        <div
-                            className={`mt-3 md:mt-10 ${
-                                isHover ? 'text-[#dc856e]' : 'text-[#000000]'
-                            } text-sm md:text-base`}
-                        >
-                            {new Date(item.createdAt).toLocaleDateString()}
+                        <div>
+                            <p className="text-sm md:text-base font-bold text-black">
+                                {item.authorName}
+                            </p>
+                            <p className="text-xs md:text-sm text-black/70 group-hover:text-[#DD846E] transition-colors">
+                                {item.authorPosition}
+                            </p>
                         </div>
                     </div>
+
+                    <span className="text-xs md:text-sm font-bold uppercase tracking-wider text-black group-hover:text-[#DD846E] transition-colors">
+                        {new Date(item.createdAt).toLocaleDateString()}
+                    </span>
                 </div>
             </div>
-            <hr className="mt-10 mx-4 md:mx-48 border border-black" />
         </div>
     );
 }

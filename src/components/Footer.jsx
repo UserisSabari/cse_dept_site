@@ -28,7 +28,7 @@ const routes = [
     },
     {
         name: 'ACTIVITIES',
-        urlPath: '/activity/events',
+        urlPath: '/activity',
     },
     // { // NO SEPERATE ROUTE EXISTS
     //   name: "CONTACT US",
