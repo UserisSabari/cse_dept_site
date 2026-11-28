@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 
+import { getCourses } from '@/actions/course.action';
 import { getSubjects } from '@/actions/subject.action';
 import SubjectForm from '@/components/admin/subject/SubjectForm';
 import SubjectList from '@/components/admin/subject/SubjectList';
@@ -9,14 +10,19 @@ import AdminPageLayout from '@/components/admin/ui/AdminPageLayout';
 import SectionCard from '@/components/admin/ui/SectionCard';
 
 const EditSubjectPage = () => {
+    const [courses, setCourses] = useState([]);
     const [subjectList, setSubjectList] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const fetchSubjects = useCallback(async () => {
         try {
             setLoading(true);
-            const subjects = await getSubjects();
+            const [subjects, courseList] = await Promise.all([
+                getSubjects(),
+                getCourses(),
+            ]);
             setSubjectList(subjects);
+            setCourses(courseList);
         } catch (error) {
             console.error('Failed to fetch subjects:', error);
         } finally {
@@ -36,7 +42,10 @@ const EditSubjectPage = () => {
                         title="Add Subject"
                         description="Create a new record."
                     >
-                        <SubjectForm refreshSubjects={fetchSubjects} />
+                        <SubjectForm
+                            courses={courses}
+                            refreshSubjects={fetchSubjects}
+                        />
                     </SectionCard>
                 }
                 list={
@@ -45,6 +54,7 @@ const EditSubjectPage = () => {
                         description="Manage existing records."
                     >
                         <SubjectList
+                            courses={courses}
                             subjectList={subjectList}
                             loading={loading}
                             refresh={fetchSubjects}

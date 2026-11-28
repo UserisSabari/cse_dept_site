@@ -12,12 +12,6 @@
     "engines": {
         "node": ">=22.x"
     },
-    "overrides": {
-        "react-image-grid-gallery": {
-            "react": "$react",
-            "react-dom": "$react-dom"
-        }
-    },
     "dependencies": {
         "@emailjs/browser": "^4.4.1",
         "@gsap/react": "^2.1.0",
@@ -34,7 +28,6 @@
         "@radix-ui/react-slot": "^1.1.0",
         "@radix-ui/react-tabs": "^1.1.21",
         "@radix-ui/react-toast": "^1.2.2",
-        "@rooks/use-boundingclientrect": "^4.11.2",
         "@tanstack/react-query": "^5.59.15",
         "@types/react-dom": "19.0.0",
         "@uploadthing/react": "^7.3.3",
@@ -49,14 +42,13 @@
         "jotai": "^2.9.1",
         "lenis": "^1.1.9",
         "lucide-react": "^0.453.0",
-        "mongoose": "^8.7.0",
+        "mongoose": "^8.24.11",
         "next": "^16.4.5",
         "react": "^19.0.0",
         "react-chartjs-2": "^5.2.0",
         "react-dom": "^19.0.0",
         "react-hook-form": "^7.53.0",
         "react-icons": "^5.0.1",
-        "react-image-grid-gallery": "^2.1.4",
         "react-slick": "^0.30.2",
         "slick-carousel": "^1.8.1",
         "tailwind-merge": "^2.5.2",

@@ -109,19 +109,19 @@ export default function References() {
 
   return (
     <ColoredSection color="BLACK">
-      <div
-        className="text-black lg:max-w-screen overflow-x-hidden md:mt-24 md:pb-16 relative"
+      <section
+        className="text-black w-full px-6 sm:px-10 lg:px-16 py-16 sm:py-20 lg:py-24 overflow-x-clip relative"
         ref={animatedRef}
       >
-        <div className="lg:flex-row flex flex-col-reverse lg:px-10 xl:px-20 justify-between items-start gap-12">
+        <div className="max-w-7xl mx-auto lg:flex-row flex flex-col-reverse justify-between items-start gap-12 lg:gap-14">
           {/* Left Column: .REFERENCES 3x3 Grid */}
-          <div className="lg:flex-none flex flex-col justify-center items-center w-full lg:w-auto">
-            <h2 className="self-start lg:block lg:px-0 px-10 font-bold mt-[1rem] mb-[1rem] font-bebasneue text-[42px] sm:text-[56px]">
-              .REFERENCES
+          <div className="lg:flex-none flex flex-col justify-center items-start w-full lg:w-auto">
+            <h2 className="font-normal mb-5 font-bebasneue text-4xl sm:text-5xl tracking-wide">
+              . REFERENCES
             </h2>
             <div
               ref={comp}
-              className="grid lg:grid-cols-[repeat(3,150px)] lg:grid-rows-[repeat(3,150px)] grid-cols-[repeat(3,30%)] grid-rows-[repeat(3,100px)] md:grid-rows-[repeat(3,150px)] gap-5 sm:gap-6 grid-flow-row lg:w-min w-full px-6 sm:px-10 lg:px-0 justify-center"
+              className="grid lg:grid-cols-[repeat(3,132px)] lg:grid-rows-[repeat(3,132px)] grid-cols-3 grid-rows-[repeat(3,96px)] sm:grid-rows-[repeat(3,128px)] gap-3 sm:gap-4 w-full lg:w-min"
             >
               {imag.map((sr, index) => (
                 <a
@@ -130,15 +130,15 @@ export default function References() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={sr.label}
-                  className="items relative flex justify-center items-center border border-transparent lg:hover:border-[#DD846E] transition-all overflow-hidden"
+                  className="items relative flex justify-center items-center border border-black/15 lg:hover:border-[#DD846E] transition-all overflow-hidden bg-white"
                 >
                   <img
-                    className="absolute h-full inset-0 w-full object-contain"
+                    className="absolute h-full inset-0 w-full object-contain p-2"
                     src={sr.hvr}
                     alt={sr.label}
                   />
                   <img
-                    className="absolute inset-0 h-full w-full object-contain opacity-100 hover:duration-500 transition-all lg:hover:opacity-0"
+                    className="absolute inset-0 h-full w-full object-contain p-2 opacity-100 hover:duration-500 transition-all lg:hover:opacity-0 bg-white"
                     src={sr.org}
                     alt={sr.label}
                   />
@@ -148,10 +148,10 @@ export default function References() {
           </div>
 
           {/* Right Column: .NEW POSTS Cards */}
-          <div className="lg:w-[60%] px-5 lg:px-0 w-full">
+          <div className="lg:flex-1 w-full">
             <div className="flex lg:justify-end">
-              <h2 className="text-[42px] sm:text-[56px] font-bebasneue mt-[1rem] mb-[1rem] font-bold">
-                .NEW POSTS
+              <h2 className="text-4xl sm:text-5xl font-bebasneue mb-5 font-normal tracking-wide">
+                . NEW POSTS
               </h2>
             </div>
             <div className="flex gap-[2rem] w-full">
@@ -245,7 +245,7 @@ export default function References() {
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </ColoredSection>
   );
 }

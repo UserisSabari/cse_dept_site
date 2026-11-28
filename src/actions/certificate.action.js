@@ -1,16 +1,19 @@
 'use server';
 
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/db';
 import Certificate from '@/lib/models/Certificate';
 import { isAuthenticated } from '@/lib/auth';
+import { certificateSchema } from '@/lib/validations';
 
-export async function createCertificate({ name, imageUrl }) {
+export async function createCertificate(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = certificateSchema.parse(data);
         await dbConnect();
-        const newCertificate = new Certificate({ name, imageUrl });
+        const newCertificate = new Certificate(validated);
         await newCertificate.save();
         return {
             message: 'Certificate created successfully',
@@ -23,24 +26,29 @@ export async function createCertificate({ name, imageUrl }) {
 
 export async function getCertificates() {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const certificates = await Certificate.find({}).lean();
         return JSON.parse(JSON.stringify(certificates));
     } catch (error) {
         console.error('Failed to fetch certificates:', error);
-        throw new Error(error.message || 'Failed to fetch certificates');
+        return [];
     }
 }
 
-export async function updateCertificate(certificateId, { name, imageUrl }) {
+export async function updateCertificate(certificateId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(certificateId)) {
+            throw new Error('Invalid certificate ID');
+        }
+        const validated = certificateSchema.parse(data);
         await dbConnect();
         const updatedCertificate = await Certificate.findByIdAndUpdate(
             certificateId,
-            { name, imageUrl },
+            validated,
             { new: true }
         );
         if (!updatedCertificate) {
@@ -57,6 +65,9 @@ export async function deleteCertificate(certificateId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(certificateId)) {
+            throw new Error('Invalid certificate ID');
         }
         await dbConnect();
         const deletedCertificate =

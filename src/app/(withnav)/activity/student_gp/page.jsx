@@ -71,8 +71,9 @@ export default function Page() {
 
 function HoverableItem({ item, onClick }) {
     return (
-        <div
-            className="flex flex-col md:flex-row gap-6 md:gap-10 py-10 cursor-pointer group items-start"
+        <button
+            type="button"
+            className="w-full text-left flex flex-col md:flex-row gap-6 md:gap-10 py-10 cursor-pointer group items-start"
             onClick={onClick}
         >
             <div className="relative w-full md:w-1/4 aspect-[4/3] overflow-hidden border border-black/15 bg-white p-3 flex items-center justify-center">
@@ -100,19 +101,35 @@ function HoverableItem({ item, onClick }) {
                     Read More →
                 </span>
             </div>
-        </div>
+        </button>
     );
 }
 
 function Modal({ item, onClose }) {
+    useEffect(() => {
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') onClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [onClose]);
+
     return (
-        <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50 p-4" onClick={onClose}>
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="student-group-modal-title"
+            className="fixed inset-0 bg-black/60 flex justify-center items-center z-50 p-4"
+            onClick={onClose}
+        >
             <div
                 className="bg-white border-2 border-black w-full max-w-[700px] p-6 md:p-8 flex flex-col md:flex-row gap-6 relative"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
-                    className="absolute top-3 right-3 bg-black text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 hover:bg-[#DD846E] transition-colors"
+                    type="button"
+                    autoFocus
+                    className="absolute top-3 right-3 bg-black text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 hover:bg-[#DD846E] hover:text-black transition-colors"
                     onClick={onClose}
                 >
                     Close
@@ -127,7 +144,10 @@ function Modal({ item, onClose }) {
                             unoptimized={typeof item.img === 'string' && item.img.startsWith('http')}
                             className="w-full h-auto object-contain mb-4 border border-black/15 p-2"
                         />
-                        <h3 className="font-bebasneue text-2xl md:text-3xl tracking-wide uppercase text-black">
+                        <h3
+                            id="student-group-modal-title"
+                            className="font-bebasneue text-2xl md:text-3xl tracking-wide uppercase text-black"
+                        >
                             {item.head}
                         </h3>
                     </div>

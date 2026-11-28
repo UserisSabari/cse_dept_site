@@ -44,7 +44,13 @@ export default function DeleteDialog({
     };
 
     return (
-        <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialog
+            open={open}
+            onOpenChange={(nextOpen) => {
+                setOpen(nextOpen);
+                if (!nextOpen) setError(null);
+            }}
+        >
             <AlertDialogTrigger asChild>
                 <Button
                     variant="ghost"
@@ -62,6 +68,14 @@ export default function DeleteDialog({
                         {description}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
+                {error && (
+                    <p
+                        role="alert"
+                        className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive"
+                    >
+                        {error}
+                    </p>
+                )}
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction

@@ -193,7 +193,7 @@ export const AcademicsDataForCard = [
     {
         title: 'B.Tech in Computer Science and Engineering',
         description:
-            'The program started in 1999 with an approved intake of 66, including regular and Lateral Entry (LET) admissions. Affiliated with APJ Abdul Kalam Technological University (KTU).',
+            'The program started in 1999 with an approved intake of 66 + 6 (Lateral Entry). Affiliated with APJ Abdul Kalam Technological University (KTU).',
         image: '/icons/acadamic-logo1.svg',
         color: 'FEE2DF',
     },

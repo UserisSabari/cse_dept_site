@@ -8,7 +8,7 @@ import EditDialog from '../ui/EditDialog';
 import SubjectForm from './SubjectForm';
 import { deleteSubject } from '@/actions/subject.action';
 
-const SubjectList = ({ subjectList, loading, refresh }) => {
+const SubjectList = ({ courses = [], subjectList, loading, refresh }) => {
     const [editingItem, setEditingItem] = useState(null);
 
     const columns = [
@@ -25,7 +25,7 @@ const SubjectList = ({ subjectList, loading, refresh }) => {
         },
         {
             key: 'courseId',
-            header: 'Course ID',
+            header: 'Course',
             cell: (item) =>
                 typeof item.courseId === 'object'
                     ? item.courseId?.name || item.courseId?._id
@@ -80,6 +80,7 @@ const SubjectList = ({ subjectList, loading, refresh }) => {
             >
                 {editingItem && (
                     <SubjectForm
+                        courses={courses}
                         initialData={editingItem}
                         onSuccess={() => {
                             setEditingItem(null);

@@ -1,46 +1,60 @@
 'use server';
 
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/db';
 import Student from '@/lib/models/Student';
 import { isAuthenticated } from '@/lib/auth';
+import { studentSchema } from '@/lib/validations';
 
-export async function createStudent({ course, batch, name }) {
+export async function createStudent(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = studentSchema.parse(data);
+        if (!mongoose.Types.ObjectId.isValid(validated.course)) {
+            throw new Error('Invalid course ID');
+        }
         await dbConnect();
-        const newStudent = new Student({ course, batch, name });
+        const newStudent = new Student(validated);
         await newStudent.save();
         return {
             message: 'Created successfully',
         };
     } catch (error) {
         console.error('Failed to create student:', error);
-        throw new Error('Failed to create student');
+        throw new Error(error.message || 'Failed to create student');
     }
 }
 
 export async function getStudents() {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const students = await Student.find({}).populate('course').lean();
         return JSON.parse(JSON.stringify(students));
     } catch (error) {
         console.error('Failed to fetch students:', error);
-        throw new Error('Failed to fetch students');
+        return [];
     }
 }
 
-export async function updateStudent(studentId, { course, batch, name }) {
+export async function updateStudent(studentId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            throw new Error('Invalid student ID');
+        }
+        const validated = studentSchema.parse(data);
+        if (!mongoose.Types.ObjectId.isValid(validated.course)) {
+            throw new Error('Invalid course ID');
+        }
         await dbConnect();
         const updatedStudent = await Student.findByIdAndUpdate(
             studentId,
-            { course, batch, name },
+            validated,
             { new: true }
         );
         if (!updatedStudent) {
@@ -57,6 +71,9 @@ export async function deleteStudent(studentId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            throw new Error('Invalid student ID');
         }
         await dbConnect();
         const deletedStudent = await Student.findByIdAndDelete(studentId);

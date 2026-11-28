@@ -1,6 +1,6 @@
 import ColoredSection from '../../../components/ColoredSection';
-import AchieversClient from './acheivers/AchieversClient';
-import AcheiversHorizontalScrollCarousel from './acheiversHorizontalScroll/page';
+import AchieversClient from '@/components/achievement/AchieversClient';
+import AchieversHorizontalScrollCarousel from '@/components/achievement/AchieversHorizontalScroll';
 import ExpandableCards from './ExpandableCards';
 import { getTopperList } from '@/actions/topper.action';
 import { getSuccessStories } from '@/actions/successstory.action';
@@ -44,7 +44,7 @@ export default async function Page() {
             </ColoredSection>
 
             <ColoredSection color="WHITE">
-                <AcheiversHorizontalScrollCarousel />
+                <AchieversHorizontalScrollCarousel />
             </ColoredSection>
         </div>
     );

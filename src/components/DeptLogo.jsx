@@ -3,86 +3,56 @@
 import { DeptConstants } from '@/constants/DeptConstants';
 import Image from 'next/image';
 import ColoredSection from './ColoredSection';
-import {
-    useInView,
-    motion,
-    useScroll,
-    useTransform,
-    cubicBezier,
-} from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { useRef, useEffect } from 'react';
 import gsap from 'gsap';
 
-const imageAnimationVariants = {
-    invisible: {
-        opacity: 0,
-    },
-    visible: {
+const fadeUp = {
+    hidden: { y: 24, opacity: 0 },
+    visible: (delay = 0) => ({
+        y: 0,
         opacity: 1,
+        transition: {
+            delay,
+            duration: 0.6,
+            ease: [0.16, 1, 0.3, 1],
+        },
+    }),
+};
+
+const scaleReveal = {
+    hidden: { scale: 0.94, opacity: 0 },
+    visible: {
+        scale: 1,
+        opacity: 1,
+        transition: {
+            duration: 0.65,
+            ease: [0.16, 1, 0.3, 1],
+        },
     },
 };
 
 const DeptLogo = () => {
     const containerRef = useRef(null);
-    const { scrollYProgress } = useScroll({
-        target: containerRef,
-        offset: ['start end', 'end end'],
-    });
+    const isInView = useInView(containerRef, { once: true, amount: 0.15 });
+    const anim = isInView ? 'visible' : 'hidden';
 
-    const capTop = useTransform(scrollYProgress, [0.5, 0.8], [400, 0], {
-        ease: cubicBezier(0.455, 0.03, 0.515, 0.955),
-    });
-    const logoTop = useTransform(scrollYProgress, [0.55, 0.85], [400, 0], {
-        ease: cubicBezier(0.455, 0.03, 0.515, 0.955),
-    });
-    const scaleCap = useTransform(scrollYProgress, [0.5, 0.8], [0.9, 1], {
-        ease: cubicBezier(0.455, 0.03, 0.515, 0.955),
-    });
-
-    const scaleLogo = useTransform(scrollYProgress, [0.55, 0.85], [0.95, 1], {
-        ease: cubicBezier(0.455, 0.03, 0.515, 0.955),
-    });
-    const visionTextOpacity = useTransform(
-        scrollYProgress,
-        [0.75, 0.85],
-        [0, 1],
-        {
-            ease: cubicBezier(0.455, 0.03, 0.515, 0.955),
-        }
-    );
-    const visionTextY = useTransform(scrollYProgress, [0.75, 0.85], [200, 0], {
-        ease: cubicBezier(0.455, 0.03, 0.515, 0.955),
-    });
-    const missionTextOpacity = useTransform(
-        scrollYProgress,
-        [0.85, 1],
-        [0, 1],
-        {
-            ease: cubicBezier(0.455, 0.03, 0.515, 0.955),
-        }
-    );
-    const missionTextY = useTransform(scrollYProgress, [0.85, 1], [200, 0], {
-        ease: cubicBezier(0.455, 0.03, 0.515, 0.955),
-    });
-
-    const item1 = useRef(null);
-    const item2 = useRef(null);
-    const item3 = useRef(null);
-    const item4 = useRef(null);
+    const itemsRef = useRef([]);
 
     const xPercent = useRef(0);
-    const direction = useRef(-1);
     const isPaused = useRef(false);
     const animationFrame = useRef(null);
 
     useEffect(() => {
+        const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReduced) return;
+
         const animate = () => {
-            if (
-                !item1.current ||
-                !item2.current ||
-                !item3.current ||
-                !item4.current
-            ) {
+            const targets = itemsRef.current.filter(Boolean);
+            if (targets.length < 4) {
                 animationFrame.current = requestAnimationFrame(animate);
                 return;
             }
@@ -92,23 +62,11 @@ const DeptLogo = () => {
                     xPercent.current = 0;
                 }
 
-                if (xPercent.current > 0) {
-                    xPercent.current = -100;
-                }
+                gsap.set(targets, {
+                    xPercent: xPercent.current,
+                });
 
-                gsap.set(
-                    [
-                        item1.current,
-                        item2.current,
-                        item3.current,
-                        item4.current,
-                    ],
-                    {
-                        xPercent: xPercent.current,
-                    }
-                );
-
-                xPercent.current += 0.15 * direction.current;
+                xPercent.current -= 0.12;
             }
 
             animationFrame.current = requestAnimationFrame(animate);
@@ -133,150 +91,111 @@ const DeptLogo = () => {
 
     return (
         <ColoredSection color="BLACK">
-            <div
+            <section
                 ref={containerRef}
-                className="flex flex-col px-12 md:px-20 py-8 justify-center items-center min-h-screen scroll-mt-24"
+                className="bg-white w-full px-6 sm:px-10 lg:px-16 py-16 sm:py-20 lg:py-24 scroll-mt-24 overflow-x-clip"
                 id="mission"
             >
-                <div className="flex justify-center align-items-center relative px-5 md:px-0">
-                    <motion.img
-                        style={{
-                            y: logoTop,
-                            scale: scaleLogo,
-                        }}
-                        src="/branding/cse.png"
-                        width={480}
-                        height={280}
-                        alt="cse Image"
-                        className="cse-image select-none"
-                    />
+                <div className="max-w-7xl mx-auto flex flex-col items-center">
+                    {/* CSE Logo + Graduation Cap */}
                     <motion.div
-                        style={{
-                            y: capTop,
-                            scale: scaleCap,
-                        }}
-                        className="absolute top-[-42%] left-[-10%] md:left-[-23%]"
+                        variants={scaleReveal}
+                        initial="hidden"
+                        animate={anim}
+                        className="relative flex justify-center items-center my-6 sm:my-10"
                     >
                         <Image
-                            src="/icons/cap.png"
-                            width={200}
-                            height={200}
-                            alt="Cap Image"
-                            className="cap-image w-[25vw] md:w-[200px] h-auto select-none"
+                            src="/branding/cse.png"
+                            width={420}
+                            height={245}
+                            alt="Department of Computer Science and Engineering emblem"
+                            className="w-[240px] sm:w-[320px] md:w-[380px] h-auto select-none"
                         />
-                    </motion.div>
-                </div>
-                <div className="flex sm:flex-row flex-col w-full justify-around pt-8 gap-4 md:gap-0">
-                    <motion.div
-                        style={{
-                            opacity: visionTextOpacity,
-                            y: visionTextY,
-                        }}
-                        className="sm:w-5/12 w-full"
-                    >
-                        <Image
-                            src="/icons/Vision.png"
-                            width={800}
-                            height={800}
-                            alt="vision"
-                            className="w-full h-auto select-none"
-                        />
-                        <p className="text-gray-500 text-xl pr-8 md:pr-12 mt-2 leading-relaxed">
-                            {DeptConstants.vision}
-                        </p>
-                    </motion.div>
-                    <motion.div
-                        style={{
-                            opacity: missionTextOpacity,
-                            y: missionTextY,
-                        }}
-                        className="flex justify-end sm:w-5/12 w-full mt-6 sm:mt-0"
-                    >
-                        <div className="flex flex-col items-end">
+                        <motion.div
+                            initial={{ y: -18, opacity: 0, rotate: -6 }}
+                            animate={
+                                isInView
+                                    ? { y: 0, opacity: 1, rotate: 0 }
+                                    : { y: -18, opacity: 0, rotate: -6 }
+                            }
+                            transition={{
+                                delay: 0.25,
+                                duration: 0.65,
+                                ease: [0.16, 1, 0.3, 1],
+                            }}
+                            className="absolute -top-[38%] -left-[12%] sm:-left-[18%]"
+                        >
                             <Image
-                                src="/icons/Mission.png"
-                                width={800}
-                                height={800}
-                                alt="mission"
-                                className="w-full h-auto select-none"
+                                src="/icons/cap.png"
+                                width={170}
+                                height={170}
+                                alt="Graduation cap illustration"
+                                className="w-[95px] sm:w-[135px] md:w-[165px] h-auto select-none"
                             />
-                            <p className="text-gray-500 text-xl pl-8 md:pl-12 mt-2 leading-relaxed">
+                        </motion.div>
+                    </motion.div>
+
+                    {/* Vision & Mission Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 w-full mt-10 sm:mt-14">
+                        <motion.div
+                            custom={0.15}
+                            variants={fadeUp}
+                            initial="hidden"
+                            animate={anim}
+                        >
+                            <h2 className="font-bebasneue text-4xl sm:text-5xl tracking-wide uppercase text-black border-b-2 border-black pb-2 mb-4">
+                                . VISION
+                            </h2>
+                            <p className="text-neutral-700 text-base sm:text-lg leading-relaxed font-montserrat">
+                                {DeptConstants.vision}
+                            </p>
+                        </motion.div>
+
+                        <motion.div
+                            custom={0.28}
+                            variants={fadeUp}
+                            initial="hidden"
+                            animate={anim}
+                        >
+                            <h2 className="font-bebasneue text-4xl sm:text-5xl tracking-wide uppercase text-black border-b-2 border-black pb-2 mb-4 md:text-right">
+                                . MISSION
+                            </h2>
+                            <p className="text-neutral-700 text-base sm:text-lg leading-relaxed font-montserrat md:text-right">
                                 {DeptConstants.mission}
                             </p>
-                        </div>
-                    </motion.div>
+                        </motion.div>
+                    </div>
                 </div>
 
+                {/* NBA Accreditation Marquee */}
                 <div
-                    className="overflow-hidden flex flex-row items-center w-screen max-w-full h-min pt-12 md:pt-20 select-none"
+                    className="max-w-7xl mx-auto overflow-hidden flex flex-row items-center w-full mt-14 sm:mt-20 border-y border-neutral-300 py-5 select-none"
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                 >
-                    <div
-                        className="flex items-center whitespace-nowrap gap-5 h-[100px] max-w-screen"
-                        ref={item1}
-                    >
-                        <p className="lg:text-4xl text-2xl text-[#9E9E9E] font-extrabold font-bebasneue pl-5">
-                            NATIONAL BOARD OF ACCREDITATION ACCREDITED
-                        </p>
-                        <div className="border-x-4 border-[#9E9E9E] border-solid px-2">
-                            <img
-                                src="/branding/nba.svg"
-                                alt="NBA Logo"
-                                className="text-[#9E9E9E] min-w-[33px] min-h-[33px]"
-                            />
+                    {[0, 1, 2, 3].map((idx) => (
+                        <div
+                            key={idx}
+                            ref={(el) => {
+                                itemsRef.current[idx] = el;
+                            }}
+                            aria-hidden={idx > 0}
+                            className="flex items-center whitespace-nowrap gap-5 shrink-0 pr-5"
+                        >
+                            <p className="text-2xl sm:text-3xl lg:text-4xl text-neutral-700 font-normal font-bebasneue tracking-wide">
+                                NATIONAL BOARD OF ACCREDITATION ACCREDITED
+                            </p>
+                            <div className="border-x-2 border-neutral-400 px-3">
+                                <img
+                                    src="/branding/nba.svg"
+                                    alt={idx === 0 ? 'NBA Logo' : ''}
+                                    className="w-7 h-7 sm:w-8 sm:h-8"
+                                />
+                            </div>
                         </div>
-                    </div>
-
-                    <div
-                        className="flex items-center whitespace-nowrap gap-5 h-[100px]"
-                        ref={item2}
-                    >
-                        <p className="lg:text-4xl text-2xl text-[#9E9E9E] font-extrabold font-bebasneue pl-5">
-                            NATIONAL BOARD OF ACCREDITATION ACCREDITED
-                        </p>
-                        <div className="border-x-4 border-[#9E9E9E] border-solid px-2">
-                            <img
-                                src="/branding/nba.svg"
-                                alt="NBA Logo"
-                                className="text-[#9E9E9E] min-w-[33px] min-h-[33px]"
-                            />
-                        </div>
-                    </div>
-
-                    <div
-                        className="flex items-center whitespace-nowrap gap-5 h-[100px]"
-                        ref={item3}
-                    >
-                        <p className="lg:text-4xl text-2xl text-[#9E9E9E] font-extrabold font-bebasneue pl-5">
-                            NATIONAL BOARD OF ACCREDITATION ACCREDITED
-                        </p>
-                        <div className="border-x-4 border-[#9E9E9E] border-solid px-2">
-                            <img
-                                src="/branding/nba.svg"
-                                alt="NBA Logo"
-                                className="text-[#9E9E9E] min-w-[33px] min-h-[33px]"
-                            />
-                        </div>
-                    </div>
-
-                    <div
-                        className="flex items-center whitespace-nowrap gap-5 h-[100px]"
-                        ref={item4}
-                    >
-                        <p className="lg:text-4xl text-2xl text-[#9E9E9E] font-extrabold font-bebasneue pl-5">
-                            NATIONAL BOARD OF ACCREDITATION ACCREDITED
-                        </p>
-                        <div className="border-x-4 border-[#9E9E9E] border-solid px-2">
-                            <img
-                                src="/branding/nba.svg"
-                                alt="NBA Logo"
-                                className="text-[#9E9E9E] min-w-[33px] min-h-[33px]"
-                            />
-                        </div>
-                    </div>
+                    ))}
                 </div>
-            </div>
+            </section>
         </ColoredSection>
     );
 };

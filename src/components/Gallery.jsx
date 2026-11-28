@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import ColoredSection from './ColoredSection';
 
 // Static fallback shown while DB is empty or unreachable
@@ -66,16 +67,19 @@ export default function Gallery({ images }) {
                                 onClick={() => setActiveIdx(idx)}
                                 className="w-full group border border-black bg-white text-left overflow-hidden hover:border-[#DD846E] transition-colors flex flex-col h-full"
                             >
-                                <div className="aspect-[4/3] w-full overflow-hidden bg-[#F6F6F5]">
-                                    <img
+                                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F6F6F5]">
+                                    <Image
                                         src={item.src || '/ui/placeholder-image.jpeg'}
                                         alt={item.alt}
-                                        loading="lazy"
-                                        onError={(e) => {
-                                            e.currentTarget.onerror = null;
-                                            e.currentTarget.src = '/ui/placeholder-image.jpeg';
-                                        }}
-                                        className="w-full h-full object-cover object-[50%_25%] grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
+                                        fill
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                        unoptimized={
+                                            typeof item.src === 'string' &&
+                                            item.src.startsWith('http') &&
+                                            !item.src.includes('utfs.io') &&
+                                            !item.src.includes('ufs.sh')
+                                        }
+                                        className="object-cover object-[50%_25%] grayscale group-hover:grayscale-0 group-hover:scale-105 transition duration-500"
                                     />
                                 </div>
                                 {item.caption && (

@@ -2,19 +2,29 @@
 
 import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 
 import { createSyllabus, updateSyllabus } from '@/actions/syllabus.action';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import FormField from '../ui/FormField';
 import UploadCard from '../ui/UploadCard';
 import { toast } from '@/hooks/use-toast';
 
 const syllabusFormSchema = z.object({
     course: z.string().min(1, { message: 'Course is required' }),
+    sem: z.string().min(1, { message: 'Semester is required' }),
+    syllabus: z.string().min(1, { message: 'Syllabus title is required' }),
     yearOfScheme: z
         .string()
         .min(1, { message: 'Year of Scheme is required' })
@@ -24,6 +34,7 @@ const syllabusFormSchema = z.object({
 });
 
 const SyllabusForm = ({
+    courses = [],
     initialData,
     onSuccess,
     onCancel,
@@ -32,6 +43,7 @@ const SyllabusForm = ({
     const isEditing = Boolean(initialData?._id);
     const {
         register,
+        control,
         handleSubmit,
         watch,
         reset,
@@ -41,9 +53,11 @@ const SyllabusForm = ({
         resolver: zodResolver(syllabusFormSchema),
         defaultValues: {
             course:
-                typeof initialData?.course === 'object'
-                    ? initialData.course?.name || ''
-                    : initialData?.course || '',
+                initialData?.course?._id ||
+                initialData?.course ||
+                '',
+            sem: initialData?.sem || '',
+            syllabus: initialData?.syllabus || '',
             yearOfScheme: initialData?.yearOfScheme || '',
             pdfUrl: initialData?.pdfUrl || '',
         },
@@ -88,23 +102,67 @@ const SyllabusForm = ({
     return (
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
             <div className="grid gap-4 sm:grid-cols-2">
-                <FormField
-                    id="course"
-                    label="Course"
-                    type="text"
-                    placeholder="eg. Computer Science"
-                    required
-                    error={errors?.course}
-                    {...register('course')}
-                />
+                <div className="space-y-1.5">
+                    <Label htmlFor="course" className="text-sm font-medium">
+                        Course
+                        <span className="ml-0.5 text-destructive">*</span>
+                    </Label>
+                    <Controller
+                        name="course"
+                        control={control}
+                        render={({ field }) => (
+                            <Select
+                                value={field.value}
+                                onValueChange={field.onChange}
+                            >
+                                <SelectTrigger id="course" className="h-10 w-full">
+                                    <SelectValue placeholder="Select a course" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {courses.map((course) => (
+                                        <SelectItem
+                                            key={course._id}
+                                            value={course._id}
+                                        >
+                                            {course.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
+                    />
+                    {errors?.course && (
+                        <p className="text-xs font-medium text-destructive">
+                            {errors.course.message}
+                        </p>
+                    )}
+                </div>
                 <FormField
                     id="yearOfScheme"
                     label="Year of Scheme"
                     type="text"
-                    placeholder="eg. 2020"
+                    placeholder="eg. 2024"
                     required
                     error={errors?.yearOfScheme}
                     {...register('yearOfScheme')}
+                />
+                <FormField
+                    id="sem"
+                    label="Semester"
+                    type="text"
+                    placeholder="eg. S1 - S8"
+                    required
+                    error={errors?.sem}
+                    {...register('sem')}
+                />
+                <FormField
+                    id="syllabus"
+                    label="Syllabus Title"
+                    type="text"
+                    placeholder="eg. KTU 2024 Scheme Syllabus"
+                    required
+                    error={errors?.syllabus}
+                    {...register('syllabus')}
                 />
             </div>
 

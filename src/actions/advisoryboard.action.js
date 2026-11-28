@@ -1,26 +1,19 @@
 'use server';
 
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/db';
 import AdvisoryBoard from '@/lib/models/AdvisoryBoard';
 import { isAuthenticated } from '@/lib/auth';
+import { advisoryBoardSchema } from '@/lib/validations';
 
-export async function createAdvisoryBoardMember({
-    name,
-    designation,
-    position,
-    imageUrl,
-}) {
+export async function createAdvisoryBoardMember(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = advisoryBoardSchema.parse(data);
         await dbConnect();
-        const newMember = new AdvisoryBoard({
-            name,
-            designation,
-            position,
-            imageUrl,
-        });
+        const newMember = new AdvisoryBoard(validated);
         await newMember.save();
         return {
             message: 'Advisory board member created successfully',
@@ -43,18 +36,19 @@ export async function getAdvisoryBoardMembers() {
     }
 }
 
-export async function updateAdvisoryBoardMember(
-    memberId,
-    { name, designation, position, imageUrl }
-) {
+export async function updateAdvisoryBoardMember(memberId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(memberId)) {
+            throw new Error('Invalid advisory board member ID');
+        }
+        const validated = advisoryBoardSchema.parse(data);
         await dbConnect();
         const updatedMember = await AdvisoryBoard.findByIdAndUpdate(
             memberId,
-            { name, designation, position, imageUrl },
+            validated,
             { new: true }
         );
         if (!updatedMember) {
@@ -73,6 +67,9 @@ export async function deleteAdvisoryBoardMember(memberId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(memberId)) {
+            throw new Error('Invalid advisory board member ID');
         }
         await dbConnect();
         const deletedMember = await AdvisoryBoard.findByIdAndDelete(memberId);

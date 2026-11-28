@@ -73,11 +73,11 @@ const HorizontalScrollCarousel = () => {
 
     return (
         <ColoredSection color="WHITE">
-            <section className="bg-black py-16 sm:py-20 md:py-24 w-full relative overflow-hidden select-none">
+            <section className="bg-black py-16 sm:py-20 lg:py-24 w-full relative overflow-hidden select-none">
                 {/* Header & Controls */}
-                <div className="container mx-auto px-6 sm:px-12 md:px-16 flex justify-between items-end mb-8 sm:mb-10">
+                <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex justify-between items-end mb-8 sm:mb-10">
                     <div>
-                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-bebasneue text-white tracking-wide">
+                        <h2 className="text-4xl sm:text-5xl font-normal font-bebasneue text-white tracking-wide">
                             . GALLERY
                         </h2>
                     </div>
@@ -122,7 +122,7 @@ const HorizontalScrollCarousel = () => {
                 {/* Horizontal Scroll Track */}
                 <div
                     ref={scrollRef}
-                    className="flex items-center gap-5 sm:gap-6 md:gap-8 overflow-x-auto overflow-y-hidden px-6 sm:px-12 md:px-16 scroll-smooth snap-x snap-mandatory no-scrollbar"
+                    className="flex items-center gap-5 sm:gap-6 md:gap-8 overflow-x-auto overflow-y-hidden px-6 sm:px-10 lg:px-16 scroll-smooth snap-x snap-mandatory no-scrollbar"
                     style={{
                         scrollbarWidth: 'none',
                         msOverflowStyle: 'none',

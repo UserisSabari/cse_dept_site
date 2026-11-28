@@ -1,16 +1,19 @@
 'use server';
 
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/db';
 import Recruiter from '@/lib/models/Recruiter';
 import { isAuthenticated } from '@/lib/auth';
+import { recruiterSchema } from '@/lib/validations';
 
-export async function createRecruiter({ companyName, companyLogo }) {
+export async function createRecruiter(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = recruiterSchema.parse(data);
         await dbConnect();
-        const newRecruiter = new Recruiter({ companyName, companyLogo });
+        const newRecruiter = new Recruiter(validated);
         await newRecruiter.save();
         return {
             message: 'Recruiter created successfully',
@@ -33,18 +36,19 @@ export async function getRecruiters() {
     }
 }
 
-export async function updateRecruiter(
-    recruiterId,
-    { companyName, companyLogo }
-) {
+export async function updateRecruiter(recruiterId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(recruiterId)) {
+            throw new Error('Invalid recruiter ID');
+        }
+        const validated = recruiterSchema.parse(data);
         await dbConnect();
         const updatedRecruiter = await Recruiter.findByIdAndUpdate(
             recruiterId,
-            { companyName, companyLogo },
+            validated,
             { new: true }
         );
         if (!updatedRecruiter) {
@@ -61,6 +65,9 @@ export async function deleteRecruiter(recruiterId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(recruiterId)) {
+            throw new Error('Invalid recruiter ID');
         }
         await dbConnect();
         const deletedRecruiter = await Recruiter.findByIdAndDelete(recruiterId);

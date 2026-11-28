@@ -65,10 +65,10 @@ const AboutAdvisoryBoard = () => {
                 <div className="w-full max-w-7xl mx-auto">
                     {/* Header */}
                     <div className="mb-8 sm:mb-10">
-                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-bebasneue tracking-wide text-black">
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-normal font-bebasneue tracking-wide text-black">
                             . DEPARTMENT ADVISORY BOARD
                         </h2>
-                        <p className="text-gray-500 text-sm sm:text-base mt-1 max-w-3xl">
+                        <p className="text-[#595959] text-sm sm:text-base mt-1 max-w-3xl">
                             Distinguished academic leaders, industry experts, and alumni guiding the department&apos;s strategic roadmap, academic standards, and research collaborations.
                         </p>
                     </div>

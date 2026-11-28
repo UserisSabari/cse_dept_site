@@ -1,9 +1,11 @@
 'use server';
 
 import mongoose from 'mongoose';
+import { revalidatePath } from 'next/cache';
 import dbConnect from '@/lib/db';
 import PlacementStat from '@/lib/models/PlacementStat';
 import { isAuthenticated } from '@/lib/auth';
+import { placementStatSchema } from '@/lib/validations';
 
 export async function getPlacementStats() {
     try {
@@ -23,18 +25,31 @@ export async function createPlacementStat(data) {
     if (!(await isAuthenticated())) {
         throw new Error('Unauthorized');
     }
+    const validated = placementStatSchema.parse(data);
     await dbConnect();
-    const record = new PlacementStat({
-        batch: String(data?.batch || '').trim(),
-        program: data?.program || 'B.Tech',
-        category: data?.category || 'Company-wise',
-        companyOrStudentName: String(data?.companyOrStudentName || '').trim(),
-        roleOrDetails: String(data?.roleOrDetails || '').trim(),
-        offersCount: Number(data?.offersCount ?? 1),
-        packageLpa: String(data?.packageLpa || '').trim(),
-    });
+    const record = new PlacementStat(validated);
     await record.save();
+    revalidatePath('/placements');
     return { message: 'Placement record created successfully' };
+}
+
+export async function updatePlacementStat(id, data) {
+    if (!(await isAuthenticated())) {
+        throw new Error('Unauthorized');
+    }
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        throw new Error('Invalid placement record ID');
+    }
+    const validated = placementStatSchema.parse(data);
+    await dbConnect();
+    const updated = await PlacementStat.findByIdAndUpdate(id, validated, {
+        new: true,
+    });
+    if (!updated) {
+        throw new Error('Placement record not found');
+    }
+    revalidatePath('/placements');
+    return { message: 'Placement record updated successfully' };
 }
 
 export async function deletePlacementStat(id) {
@@ -49,5 +64,6 @@ export async function deletePlacementStat(id) {
     if (!deleted) {
         throw new Error('Placement record not found');
     }
+    revalidatePath('/placements');
     return { message: 'Placement record deleted successfully' };
 }

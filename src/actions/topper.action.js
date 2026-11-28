@@ -1,8 +1,11 @@
 'use server';
 
+import mongoose from 'mongoose';
+import { revalidatePath } from 'next/cache';
 import Topper from '@/lib/models/Topper';
 import dbConnect from '../lib/db';
 import { isAuthenticated } from '@/lib/auth';
+import { topperSchema } from '@/lib/validations';
 import studentsByCategory from '@/constants/contents';
 
 // Convert flat static data to the same [{category, name, batch, cgpa, sem, imageUrl}] shape
@@ -24,12 +27,14 @@ const STATIC_TOPPERS = Object.entries(studentsByCategory).flatMap(
 
 export const createTopper = async (data) => {
     try {
-        await dbConnect();
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
-        const topper = new Topper(data);
+        const validated = topperSchema.parse(data);
+        await dbConnect();
+        const topper = new Topper(validated);
         await topper.save();
+        revalidatePath('/achievement');
         return {
             message: 'Created successfully',
         };
@@ -40,16 +45,21 @@ export const createTopper = async (data) => {
 
 export const updateTopper = async (id, data) => {
     try {
-        await dbConnect();
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
-        const updatedTopper = await Topper.findByIdAndUpdate(id, data, {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new Error('Invalid topper ID');
+        }
+        const validated = topperSchema.parse(data);
+        await dbConnect();
+        const updatedTopper = await Topper.findByIdAndUpdate(id, validated, {
             new: true,
         });
         if (!updatedTopper) {
             throw new Error('Topper not found');
         }
+        revalidatePath('/achievement');
         return {
             message: 'Updated successfully',
         };
@@ -60,28 +70,36 @@ export const updateTopper = async (id, data) => {
 
 export const deleteTopper = async (id) => {
     try {
-        await dbConnect();
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
-        await Topper.findByIdAndDelete(id);
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new Error('Invalid topper ID');
+        }
+        await dbConnect();
+        const deleted = await Topper.findByIdAndDelete(id);
+        if (!deleted) {
+            throw new Error('Topper not found');
+        }
+        revalidatePath('/achievement');
         return true;
     } catch (error) {
         throw error;
     }
 };
 
-export const getTopperList = async () => {
+export const getTopperList = async ({ includeFallback = true } = {}) => {
     try {
         const conn = await dbConnect();
         if (!conn) {
-            return STATIC_TOPPERS;
+            return includeFallback ? STATIC_TOPPERS : [];
         }
         const toppers = await Topper.find().lean().exec();
         const list = JSON.parse(JSON.stringify(toppers));
-        return list.length > 0 ? list : STATIC_TOPPERS;
+        if (list.length > 0) return list;
+        return includeFallback ? STATIC_TOPPERS : [];
     } catch (error) {
         console.error('Failed to fetch toppers, using fallback:', error.message || error);
-        return STATIC_TOPPERS;
+        return includeFallback ? STATIC_TOPPERS : [];
     }
 };

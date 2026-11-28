@@ -33,31 +33,40 @@ export default function ExpandableCards({ title, stories = [] }) {
 
                 {isExpanded && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 pt-6 border-t border-black/15">
-                        {stories.map((story, idx) => (
-                            <div
-                                key={story._id || idx}
-                                className="border border-black bg-white p-5 flex flex-col justify-between hover:border-[#DD846E] transition-colors"
-                            >
-                                <div>
-                                    <h3 className="font-bebasneue text-2xl tracking-wide uppercase text-black">
-                                        {story.title}
-                                    </h3>
-                                    <p className="text-sm text-neutral-700 mt-2 leading-relaxed">
-                                        {story.description}
-                                    </p>
-                                </div>
-                                {(story.name || story.batch) && (
-                                    <div className="mt-4 pt-3 border-t border-black/15 text-xs font-bold uppercase tracking-wider text-black">
-                                        {story.name}
-                                        {story.batch && (
-                                            <span className="block text-neutral-600 font-normal mt-0.5">
-                                                {story.batch}
-                                            </span>
+                        {stories.map((story, idx) => {
+                            const heading = story.title || story.person || story.name;
+                            const body =
+                                story.description ||
+                                (story.title ? story.person : `${story.personType === 'alumni' ? 'Alumni' : 'Student'} Achiever`);
+                            const badge = story.batch || story.year;
+                            return (
+                                <div
+                                    key={story._id || idx}
+                                    className="border border-black bg-white p-5 flex flex-col justify-between hover:border-[#DD846E] transition-colors"
+                                >
+                                    <div>
+                                        <h3 className="font-bebasneue text-2xl tracking-wide uppercase text-black">
+                                            {heading}
+                                        </h3>
+                                        {body && (
+                                            <p className="text-sm text-[#404040] mt-2 leading-relaxed">
+                                                {body}
+                                            </p>
                                         )}
                                     </div>
-                                )}
-                            </div>
-                        ))}
+                                    {(story.name || badge) && (
+                                        <div className="mt-4 pt-3 border-t border-black/15 text-xs font-bold uppercase tracking-wider text-black">
+                                            {story.name}
+                                            {badge && (
+                                                <span className="block text-[#595959] font-normal mt-0.5">
+                                                    {badge}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 )}
             </div>

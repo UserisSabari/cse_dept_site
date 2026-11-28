@@ -19,6 +19,9 @@ export const metadata = {
     metadataBase: new URL(
         process.env.NEXT_PUBLIC_APP_URL || 'https://cse.gecskp.ac.in'
     ),
+    alternates: {
+        canonical: './',
+    },
     title: {
         default: 'CSE Department | GEC Palakkad',
         template: '%s | CSE GEC Palakkad',

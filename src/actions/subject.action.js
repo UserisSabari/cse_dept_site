@@ -1,41 +1,32 @@
 'use server';
 
+import mongoose from 'mongoose';
+import { revalidatePath } from 'next/cache';
 import dbConnect from '@/lib/db';
 import Subject from '@/lib/models/Subject';
 import Course from '@/lib/models/Course';
 import { isAuthenticated } from '@/lib/auth';
+import { subjectSchema } from '@/lib/validations';
 
-export async function createSubject({
-    courseId,
-    yearOfScheme,
-    semester,
-    subCode,
-    name,
-    description,
-    pdfUrl,
-}) {
+export async function createSubject(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = subjectSchema.parse(data);
+        if (!mongoose.Types.ObjectId.isValid(validated.courseId)) {
+            throw new Error('Please select a valid course');
+        }
         await dbConnect();
 
-        // Check if the course exists
-        const course = await Course.findById(courseId);
+        const course = await Course.findById(validated.courseId);
         if (!course) {
             throw new Error('Course not found');
         }
 
-        const newSubject = new Subject({
-            courseId,
-            yearOfScheme,
-            semester,
-            subCode,
-            name,
-            description,
-            pdfUrl,
-        });
+        const newSubject = new Subject(validated);
         await newSubject.save();
+        revalidatePath('/academics');
         return {
             message: 'Subject created successfully',
         };
@@ -57,47 +48,34 @@ export async function getSubjects() {
     }
 }
 
-export async function updateSubject(
-    subjectId,
-    {
-        courseId,
-        yearOfScheme,
-        semester,
-        subCode,
-        name,
-        description,
-        pdfUrl,
-    }
-) {
+export async function updateSubject(subjectId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(subjectId)) {
+            throw new Error('Invalid subject ID');
+        }
+        const validated = subjectSchema.parse(data);
+        if (!mongoose.Types.ObjectId.isValid(validated.courseId)) {
+            throw new Error('Please select a valid course');
+        }
         await dbConnect();
 
-        if (courseId) {
-            const course = await Course.findById(courseId);
-            if (!course) {
-                throw new Error('Course not found');
-            }
+        const course = await Course.findById(validated.courseId);
+        if (!course) {
+            throw new Error('Course not found');
         }
 
         const updatedSubject = await Subject.findByIdAndUpdate(
             subjectId,
-            {
-                courseId,
-                yearOfScheme,
-                semester,
-                subCode,
-                name,
-                description,
-                pdfUrl,
-            },
+            validated,
             { new: true }
         );
         if (!updatedSubject) {
             throw new Error('Subject not found');
         }
+        revalidatePath('/academics');
         return { message: 'Subject updated successfully' };
     } catch (error) {
         console.error('Failed to update subject:', error);
@@ -110,11 +88,15 @@ export async function deleteSubject(subjectId) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(subjectId)) {
+            throw new Error('Invalid subject ID');
+        }
         await dbConnect();
         const deletedSubject = await Subject.findByIdAndDelete(subjectId);
         if (!deletedSubject) {
             throw new Error('Subject not found');
         }
+        revalidatePath('/academics');
         return { message: 'Subject deleted successfully' };
     } catch (error) {
         console.error('Failed to delete subject:', error);

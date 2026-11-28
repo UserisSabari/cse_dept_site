@@ -7,27 +7,28 @@ import ColoredSection from './ColoredSection';
 const PlacementIntro = () => {
     return (
         <ColoredSection color="BLACK">
-            <div className="bg-white container mx-auto py-32 md:py-32 px-4 h-full md:min-h-[70vh]">
-                <div className="w-full h-auto mb-8 md:mb-12">
-                    <h1 className="text-black w-auto h-auto text-3xl md:text-4xl lg:text-5xl font-semibold font-bebasneue">
-                        . TRAINING & PLACEMENT
-                    </h1>
-                </div>
-                <div className="grid md:grid-cols-[330px_auto] grid-cols-1 gap-8 md:gap-[70px] w-full h-auto">
-                    <div className="w-full flex justify-center md:justify-start">
-                        <div className="w-full max-w-[250px] md:max-w-none">
+            <section className="bg-white w-full px-6 sm:px-12 md:px-16 lg:px-20 pt-24 pb-12 lg:pt-28 lg:pb-16 border-b border-black/10">
+                <div className="w-full max-w-7xl mx-auto">
+                    <div className="mb-8 md:mb-10">
+                        <h1 className="text-black text-3xl sm:text-4xl md:text-5xl font-normal tracking-wide font-bebasneue">
+                            . TRAINING & PLACEMENT
+                        </h1>
+                        <p className="text-[#595959] text-sm sm:text-base mt-1 max-w-3xl">
+                            Connecting Computer Science and Engineering graduates at GEC Sreekrishnapuram with industry recruiters, internships, and career preparation programs.
+                        </p>
+                    </div>
+                    <div className="grid md:grid-cols-[260px_1fr] grid-cols-1 gap-8 md:gap-12 items-start">
+                        <div className="w-full flex justify-center md:justify-start bg-[#F6F6F5] p-6 border border-black/15">
                             <Image
                                 src="/icons/placement-cell-logo.svg"
                                 alt="Training & Placement Cell Logo — GEC Palakkad"
-                                width={250}
-                                height={150}
-                                className="w-full h-auto object-contain transition duration-300 ease-in-out"
+                                width={220}
+                                height={132}
+                                className="w-full max-w-[220px] h-auto object-contain"
                             />
                         </div>
-                    </div>
-                    {/* message of hod */}
-                    <div className="flex-auto w-full">
-                        <p className="text-gray-600 text-[16px] sm:text-[17px] lg:text-[20px] xl:text-[24px] leading-[28px] md:leading-[30px] lg:leading-[185%] transition duration-300 ease-in-out">
+                        <div className="flex-auto w-full">
+                            <p className="text-[#404040] text-base sm:text-lg leading-relaxed">
                             The Training and Placement Cell of the Computer Science and
                             Engineering Department at Government Engineering College,
                             Sreekrishnapuram, Palakkad, serves as the bridge between our
@@ -44,7 +45,8 @@ const PlacementIntro = () => {
                         </p>
                     </div>
                 </div>
-            </div>
+                </div>
+            </section>
         </ColoredSection>
     );
 };

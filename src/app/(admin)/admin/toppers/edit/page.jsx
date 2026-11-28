@@ -15,7 +15,7 @@ const EditTopperPage = () => {
     const fetchToppers = useCallback(async () => {
         try {
             setLoading(true);
-            const toppers = await getTopperList();
+            const toppers = await getTopperList({ includeFallback: false });
             setTopperList(toppers);
         } catch (error) {
             console.error('Failed to fetch toppers:', error);

@@ -15,8 +15,9 @@ const MagazineCard = ({ event, onCardClick }) => {
     };
 
     return (
-        <div
-            className="border border-black bg-white flex flex-col md:flex-row p-5 md:p-6 gap-6 cursor-pointer group hover:border-[#DD846E] transition-colors"
+        <button
+            type="button"
+            className="w-full text-left border border-black bg-white flex flex-col md:flex-row p-5 md:p-6 gap-6 cursor-pointer group hover:border-[#DD846E] transition-colors"
             onClick={handleClick}
         >
             <div className="aspect-[4/5] w-full md:w-[200px] shrink-0 overflow-hidden border border-black/15 bg-[#F6F6F5]">
@@ -45,22 +46,19 @@ const MagazineCard = ({ event, onCardClick }) => {
 
                 <div className="mt-6 pt-4 border-t border-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <p className="text-xs uppercase font-bold tracking-wider text-black/60">
+                        <p className="text-xs uppercase font-bold tracking-wider text-[#595959]">
                             Published In
                         </p>
                         <p className="text-sm md:text-base font-bold text-black group-hover:text-[#DD846E] transition-colors">
                             {event.date}
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        className="bg-black text-white text-xs md:text-sm font-bold uppercase tracking-wider px-5 py-2 group-hover:bg-[#DD846E] transition-colors w-full sm:w-auto"
-                    >
+                    <span className="inline-block text-center bg-black text-white text-xs md:text-sm font-bold uppercase tracking-wider px-5 py-2 group-hover:bg-[#DD846E] group-hover:text-black transition-colors w-full sm:w-auto">
                         READ →
-                    </button>
+                    </span>
                 </div>
             </div>
-        </div>
+        </button>
     );
 };
 

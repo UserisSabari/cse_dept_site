@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { getEvents } from '@/actions/event.action';
 import { getNormalizedFallbackEvents, getAcademicYear } from './eventsData';
 import ColoredSection from '../../../../components/ColoredSection';
@@ -11,13 +11,8 @@ import { MdEvent } from 'react-icons/md';
 import { isSafeUrl } from '@/lib/security';
 
 const EventCard = ({ event }) => {
-    const router = useRouter();
-
     return (
-        <div
-            onClick={() => router.push(`/activity/events/${event._id}`)}
-            className="border border-black bg-white flex flex-col p-5 gap-4 cursor-pointer group transition-colors duration-200 hover:border-[#DD846E] h-full"
-        >
+        <article className="relative border border-black bg-white flex flex-col p-5 gap-4 group transition-colors duration-200 hover:border-[#DD846E] h-full">
             <div className="aspect-[4/5] w-full shrink-0 overflow-hidden bg-[#F6F6F5] border border-black/15">
                 <img
                     src={event.image || '/ui/placeholder-image.jpeg'}
@@ -42,7 +37,12 @@ const EventCard = ({ event }) => {
                     </div>
 
                     <h3 className="font-bebasneue tracking-wide uppercase text-2xl md:text-[26px] text-black leading-tight group-hover:text-[#DD846E] transition-colors duration-200">
-                        {event.title}
+                        <Link
+                            href={`/activity/events/${event._id}`}
+                            className="after:absolute after:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DD846E]"
+                        >
+                            {event.title}
+                        </Link>
                     </h3>
 
                     <p className="text-sm md:text-base text-black/70 line-clamp-3 mt-2 leading-relaxed">
@@ -64,8 +64,7 @@ const EventCard = ({ event }) => {
                             href={event.registrationLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-1.5 bg-black text-white group-hover:bg-[#DD846E] transition-colors"
+                            className="relative z-10 inline-flex items-center text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-1.5 bg-black text-white hover:bg-[#DD846E] hover:text-black transition-colors"
                         >
                             Register Now →
                         </a>
@@ -76,7 +75,7 @@ const EventCard = ({ event }) => {
                     )}
                 </div>
             </div>
-        </div>
+        </article>
     );
 };
 

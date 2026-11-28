@@ -1,4 +1,5 @@
 'use client';
+
 import React from 'react';
 import Link from 'next/link';
 
@@ -25,7 +26,7 @@ const highlights = [
     },
 ];
 
-export default function AcheiversHorizontalScrollCarousel() {
+export default function AchieversHorizontalScrollCarousel() {
     return (
         <section className="bg-black text-white w-full py-16 md:py-20">
             <div className="container max-w-7xl mx-auto px-4 md:px-8">

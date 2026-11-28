@@ -96,14 +96,24 @@ const nextConfig = {
                 permanent: true,
             },
             {
-                source: '/achievement/achievers',
-                destination: '/achievement/acheivers',
-                permanent: false,
+                source: '/achievement/acheivers',
+                destination: '/achievement/achievers',
+                permanent: true,
+            },
+            {
+                source: '/achievement/acheiversHorizontalScroll',
+                destination: '/achievement',
+                permanent: true,
+            },
+            {
+                source: '/achievement/more-acheivers',
+                destination: '/achievement/achievers',
+                permanent: true,
             },
             {
                 source: '/achievement/more-achievers',
-                destination: '/achievement/more-acheivers',
-                permanent: false,
+                destination: '/achievement/achievers',
+                permanent: true,
             },
         ];
     },

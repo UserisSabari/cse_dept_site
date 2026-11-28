@@ -1,8 +1,8 @@
 const departmentMagazine = [
     {
         id: 1,
-        title: "QUANTA'23",
-        description: 'Department Magazine of 2023 edition',
+        title: "QUANTA'22",
+        description: 'Department Magazine of 2022 edition',
         date: 'December 21, 2022',
         image: "/events/quanta'22.png",
         pdf: '/pdf/Quanta22.pdf',
@@ -162,7 +162,7 @@ const pgNewsLetter = [
         description:
             'Computational Linguistics in Engineering And Research Journal is an initiative of M.Tech Computer Science and Engineering, GEC Sreekrishnapuram',
         image: '/branding/SIMPLE_logo.png',
-        date: 'Sepetember, 2021',
+        date: 'September, 2021',
         pdf: 'https://simplegec.blogspot.com/2022/01/clear-magazine-september-2021_13.html?m=0',
     },
 ];

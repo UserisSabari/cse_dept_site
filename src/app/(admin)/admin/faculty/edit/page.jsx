@@ -16,7 +16,7 @@ const EditFacultyPage = () => {
     const fetchFaculties = useCallback(async () => {
         try {
             setLoading(true);
-            const facultiesData = await getFaculties();
+            const facultiesData = await getFaculties({ includeFallback: false });
             setFaculties(facultiesData);
         } catch (error) {
             console.error('Failed to fetch faculties:', error);

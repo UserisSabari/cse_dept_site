@@ -1,14 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-
-function isEmailAuthorized(email, allowlistEnv) {
-    if (!email || !allowlistEnv) return false;
-    const allowed = allowlistEnv
-        .split(',')
-        .map((e) => e.trim().toLowerCase())
-        .filter(Boolean);
-    return allowed.includes(email.trim().toLowerCase());
-}
+import { isEmailAuthorized } from '../src/lib/security.js';
 
 test('Auth: Email Allowlist Verification', async (t) => {
     const mockEnv = 'admin@college.edu, HOD@COLLEGE.EDU, faculty.lead@college.edu ';

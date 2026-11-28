@@ -17,9 +17,10 @@ import { toast } from '@/hooks/use-toast';
 
 const eventFormSchema = z.object({
     name: z.string().min(1, { message: 'Name is required' }),
-    date: z.date({ required_error: 'Date is required' }),
+    date: z.string().min(1, { message: 'Date is required' }),
     details: z.string().min(1, { message: 'Details are required' }),
     mode: z.string().min(1, { message: 'Mode is required' }),
+    academicYear: z.string().optional().default(''),
     posters: z
         .array(z.string())
         .min(1, { message: 'At least one poster is required' }),
@@ -44,9 +45,10 @@ const EventForm = ({ initialData, onSuccess, onCancel, refreshEvents }) => {
             name: initialData?.name || '',
             date: initialData?.date
                 ? new Date(initialData.date).toISOString().slice(0, 10)
-                : undefined,
+                : '',
             details: initialData?.details || '',
             mode: initialData?.mode || '',
+            academicYear: initialData?.academicYear || '',
             posters: initialData?.posters || [],
             regLinks: Array.isArray(initialData?.regLinks)
                 ? initialData.regLinks
@@ -87,7 +89,10 @@ const EventForm = ({ initialData, onSuccess, onCancel, refreshEvents }) => {
     });
 
     const onSubmit = (data) => {
-        mutation.mutate(data);
+        const cleanedLinks = (data.regLinks || [])
+            .map((link) => String(link || '').trim())
+            .filter(Boolean);
+        mutation.mutate({ ...data, regLinks: cleanedLinks });
     };
 
     const posters = watch('posters');
@@ -124,7 +129,15 @@ const EventForm = ({ initialData, onSuccess, onCancel, refreshEvents }) => {
                     type="date"
                     required
                     error={errors?.date}
-                    {...register('date', { valueAsDate: true })}
+                    {...register('date')}
+                />
+                <FormField
+                    id="academicYear"
+                    label="Academic Year"
+                    type="text"
+                    placeholder="eg. 2025-26"
+                    error={errors?.academicYear}
+                    {...register('academicYear')}
                 />
                 <FormField
                     id="details"

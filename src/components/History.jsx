@@ -46,7 +46,7 @@ export default function History() {
                 <div className="w-full max-w-7xl mx-auto">
                     {/* Header */}
                     <div className="mb-8 sm:mb-10">
-                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-bebasneue tracking-wide text-black">
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-normal font-bebasneue tracking-wide text-black">
                             . HISTORY & MILESTONES
                         </h2>
                     </div>
@@ -71,7 +71,7 @@ export default function History() {
                                 }`}
                             >
                                 <div>
-                                    <div className="text-3xl sm:text-4xl font-bold font-bebasneue text-black group-hover:text-[#DD846E] tracking-wider transition-colors duration-300">
+                                    <div className="text-3xl sm:text-4xl font-normal font-bebasneue text-black group-hover:text-[#A9442E] tracking-wider transition-colors duration-300">
                                         {m.year}
                                     </div>
                                     <div className="w-8 h-[2px] bg-[#DD846E] my-3" />

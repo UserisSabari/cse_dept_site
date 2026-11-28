@@ -141,14 +141,19 @@ export default function ImageCropModal({
 
     if (!file || !imageSrc) return null;
 
-    // Fit base display dimensions nicely inside preview area
+    // Fit base display dimensions inside the clamped preview box
     const frameHeight = 320;
     const frameWidth = Math.round(frameHeight * aspect);
+    const boxWidth = Math.min(frameWidth, 420);
+    const boxHeight =
+        frameWidth > 420
+            ? Math.round((420 / frameWidth) * frameHeight)
+            : frameHeight;
     const naturalAspect = imgSize.width / imgSize.height || 1;
     const baseScale =
         naturalAspect > aspect
-            ? frameHeight / imgSize.height
-            : frameWidth / imgSize.width;
+            ? boxHeight / imgSize.height
+            : boxWidth / imgSize.width;
     const displayW = imgSize.width * baseScale;
     const displayH = imgSize.height * baseScale;
 
@@ -206,11 +211,8 @@ export default function ImageCropModal({
                         ref={frameRef}
                         onPointerDown={handlePointerDown}
                         style={{
-                            width: Math.min(frameWidth, 420),
-                            height:
-                                frameWidth > 420
-                                    ? Math.round((420 / frameWidth) * frameHeight)
-                                    : frameHeight,
+                            width: boxWidth,
+                            height: boxHeight,
                         }}
                         className="relative overflow-hidden border-2 border-primary bg-black cursor-grab active:cursor-grabbing select-none touch-none flex items-center justify-center"
                     >
@@ -242,7 +244,7 @@ export default function ImageCropModal({
                     <ZoomOut className="h-4 w-4 text-muted-foreground shrink-0" />
                     <input
                         type="range"
-                        min={0.5}
+                        min={1}
                         max={3}
                         step={0.05}
                         value={zoom}

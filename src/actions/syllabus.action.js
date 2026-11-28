@@ -1,9 +1,11 @@
 'use server';
 
 import mongoose from 'mongoose';
+import { revalidatePath } from 'next/cache';
 import dbConnect from '../lib/db';
 import Syllabus from '../lib/models/Syllabus';
 import { isAuthenticated } from '../lib/auth';
+import { syllabusSchema } from '../lib/validations';
 
 export async function getSyllabi() {
     try {
@@ -17,35 +19,22 @@ export async function getSyllabi() {
     }
 }
 
-export async function createSyllabus({
-    course,
-    sem,
-    yearOfScheme,
-    syllabusId,
-    pdfUrl,
-}) {
+export async function createSyllabus(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = syllabusSchema.parse(data);
+        if (!mongoose.Types.ObjectId.isValid(validated.course)) {
+            throw new Error('Please select a valid course');
+        }
         await dbConnect();
 
-        // Check if syllabus already exists
-        const existingSyllabus = await Syllabus.findOne({ syllabusId });
-        if (existingSyllabus) {
-            throw new Error('Syllabus with this ID already exists');
-        }
-
-        const newSyllabus = new Syllabus({
-            course,
-            sem,
-            yearOfScheme,
-            syllabusId,
-            pdfUrl,
-        });
+        const newSyllabus = new Syllabus(validated);
         await newSyllabus.save();
+        revalidatePath('/academics');
         return {
-            message: 'Success',
+            message: 'Syllabus created successfully',
         };
     } catch (error) {
         console.error('Failed to create syllabus:', error);
@@ -53,32 +42,26 @@ export async function createSyllabus({
     }
 }
 
-export async function updateSyllabus(
-    id,
-    { course, sem, yearOfScheme, syllabusId, pdfUrl }
-) {
+export async function updateSyllabus(id, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new Error('Invalid syllabus ID');
+        }
+        const validated = syllabusSchema.parse(data);
+        if (!mongoose.Types.ObjectId.isValid(validated.course)) {
+            throw new Error('Please select a valid course');
+        }
         await dbConnect();
-        const query = mongoose.Types.ObjectId.isValid(id)
-            ? { $or: [{ _id: id }, { syllabusId: id }] }
-            : { syllabusId: id };
-        const updatedSyllabus = await Syllabus.findOneAndUpdate(
-            query,
-            {
-                course,
-                sem,
-                yearOfScheme,
-                syllabusId: syllabusId || id,
-                pdfUrl,
-            },
-            { new: true }
-        );
+        const updatedSyllabus = await Syllabus.findByIdAndUpdate(id, validated, {
+            new: true,
+        });
         if (!updatedSyllabus) {
             throw new Error('Syllabus not found');
         }
+        revalidatePath('/academics');
         return { message: 'Syllabus updated successfully' };
     } catch (error) {
         console.error('Failed to update syllabus:', error);
@@ -91,14 +74,15 @@ export async function deleteSyllabus(id) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new Error('Invalid syllabus ID');
+        }
         await dbConnect();
-        const query = mongoose.Types.ObjectId.isValid(id)
-            ? { $or: [{ _id: id }, { syllabusId: id }] }
-            : { syllabusId: id };
-        const deletedSyllabus = await Syllabus.findOneAndDelete(query);
+        const deletedSyllabus = await Syllabus.findByIdAndDelete(id);
         if (!deletedSyllabus) {
             throw new Error('Syllabus not found');
         }
+        revalidatePath('/academics');
         return { message: 'Syllabus deleted successfully' };
     } catch (error) {
         console.error('Failed to delete syllabus:', error);

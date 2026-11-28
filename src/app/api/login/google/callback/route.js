@@ -4,15 +4,11 @@ import {
     setSessionTokenCookie,
 } from '@/lib/session';
 import { google } from '@/lib/auth';
+import { isEmailAuthorized } from '@/lib/security';
 import { cookies } from 'next/headers';
 import User from '@/lib/models/User';
 import dbConnect from '@/lib/db';
 import crypto from 'crypto';
-
-const emails =
-    process.env.AUTHORIZED_EMAILS?.split(',')
-        .map((email) => email.trim().toLowerCase())
-        .filter(Boolean) ?? [];
 
 function escapeHtml(value) {
     return String(value)
@@ -59,6 +55,9 @@ export async function GET(request) {
         });
     }
 
+    cookieStore.delete('google_oauth_state');
+    cookieStore.delete('google_code_verifier');
+
     let tokens;
     try {
         tokens = await google.validateAuthorizationCode(code, codeVerifier);
@@ -86,7 +85,7 @@ export async function GET(request) {
     if (
         !email ||
         claims.email_verified !== true ||
-        !emails.includes(email)
+        !isEmailAuthorized(email, process.env.AUTHORIZED_EMAILS)
     ) {
         return unauthorizedResponse(email);
     }

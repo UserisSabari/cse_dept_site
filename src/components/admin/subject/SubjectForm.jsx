@@ -2,19 +2,27 @@
 
 import React from 'react';
 import { Loader2 } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 
 import { createSubject, updateSubject } from '@/actions/subject.action';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import FormField from '../ui/FormField';
 import UploadCard from '../ui/UploadCard';
 import { toast } from '@/hooks/use-toast';
 
 const subjectFormSchema = z.object({
-    courseId: z.string().min(1, { message: 'Course ID is required' }),
+    courseId: z.string().min(1, { message: 'Course is required' }),
     yearOfScheme: z.string().min(1, { message: 'Year of Scheme is required' }),
     semester: z.string().min(1, { message: 'Semester is required' }),
     subCode: z.string().min(1, { message: 'Subject Code is required' }),
@@ -24,6 +32,7 @@ const subjectFormSchema = z.object({
 });
 
 const SubjectForm = ({
+    courses = [],
     initialData,
     onSuccess,
     onCancel,
@@ -32,6 +41,7 @@ const SubjectForm = ({
     const isEditing = Boolean(initialData?._id);
     const {
         register,
+        control,
         handleSubmit,
         watch,
         reset,
@@ -90,15 +100,41 @@ const SubjectForm = ({
     return (
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
             <div className="grid gap-4 sm:grid-cols-2">
-                <FormField
-                    id="courseId"
-                    label="Course ID"
-                    type="text"
-                    placeholder="Enter Course ID"
-                    required
-                    error={errors?.courseId}
-                    {...register('courseId')}
-                />
+                <div className="space-y-1.5">
+                    <Label htmlFor="courseId" className="text-sm font-medium">
+                        Course
+                        <span className="ml-0.5 text-destructive">*</span>
+                    </Label>
+                    <Controller
+                        name="courseId"
+                        control={control}
+                        render={({ field }) => (
+                            <Select
+                                value={field.value}
+                                onValueChange={field.onChange}
+                            >
+                                <SelectTrigger id="courseId" className="h-10 w-full">
+                                    <SelectValue placeholder="Select a course" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {courses.map((course) => (
+                                        <SelectItem
+                                            key={course._id}
+                                            value={course._id}
+                                        >
+                                            {course.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
+                    />
+                    {errors?.courseId && (
+                        <p className="text-xs font-medium text-destructive">
+                            {errors.courseId.message}
+                        </p>
+                    )}
+                </div>
                 <FormField
                     id="yearOfScheme"
                     label="Year of Scheme"

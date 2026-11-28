@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Image from 'next/image';
 import { getBlogs } from '@/actions/blog.action';
 import { data as staticBlogs } from './content';
@@ -82,17 +82,8 @@ export default function Page() {
 }
 
 function HoverableItem({ item }) {
-    const router = useRouter();
-
-    const handleClick = () => {
-        router.push(`/activity/blog/${item._id}`);
-    };
-
     return (
-        <div
-            onClick={handleClick}
-            className="cursor-pointer py-8 group flex flex-col md:flex-row gap-6 md:gap-10 items-start"
-        >
+        <article className="relative py-8 group flex flex-col md:flex-row gap-6 md:gap-10 items-start">
             <div className="relative w-full md:w-1/3 h-[240px] overflow-hidden border border-black/15 bg-[#F6F6F5]">
                 <Image
                     src={item.authorImage || '/ui/placeholder-image.jpg'}
@@ -112,7 +103,12 @@ function HoverableItem({ item }) {
                     <div className="flex items-end mb-3">
                         <span className="w-2 h-2 bg-black mb-2 mr-2 opacity-0 group-hover:opacity-100 transition-opacity" />
                         <h2 className="font-bebasneue text-3xl md:text-4xl tracking-wide uppercase text-black group-hover:text-[#DD846E] group-hover:translate-x-1 transition-all duration-300">
-                            {item.name}
+                            <Link
+                                href={`/activity/blog/${item._id}`}
+                                className="after:absolute after:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DD846E]"
+                            >
+                                {item.name}
+                            </Link>
                         </h2>
                     </div>
 
@@ -141,6 +137,6 @@ function HoverableItem({ item }) {
                     </span>
                 </div>
             </div>
-        </div>
+        </article>
     );
 }

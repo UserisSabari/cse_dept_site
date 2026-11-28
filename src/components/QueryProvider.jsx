@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
+import { MotionConfig } from 'framer-motion';
 
 function QueryProvider({ children }) {
     const [queryClient] = useState(
@@ -17,7 +18,7 @@ function QueryProvider({ children }) {
 
     return (
         <QueryClientProvider client={queryClient}>
-            {children}
+            <MotionConfig reducedMotion="user">{children}</MotionConfig>
         </QueryClientProvider>
     );
 }

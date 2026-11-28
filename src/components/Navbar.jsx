@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FaGithub } from 'react-icons/fa6';
 import { useAtom } from 'jotai';
 import { navbarAtom } from '@/atoms/navbarAtom';
@@ -74,7 +74,7 @@ const links = [
         href: '/academics',
         node: [
             {
-                label: 'PO, PsO and PEO',
+                label: 'PO, PSO and PEO',
                 type: 'sub-main',
                 href: '/academics#acad_intro',
             },
@@ -179,8 +179,17 @@ function Navbar() {
     const bgColor = isWhite === 'WHITE' && !open ? 'bg-white' : 'bg-black';
     const bgBlur = isWhite === 'WHITE' ? 'bg-black/80' : 'bg-white/80';
 
+    useEffect(() => {
+        if (!open) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') setOpen(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [open]);
+
     return (
-        <div className="z-50 fixed w-screen isolate">
+        <div className="z-50 fixed w-full isolate">
             <div
                 className={twMerge(
                     'w-full nav-lg:w-[90%] 2xl:w-[80%] max-w-[1400px]  nav-lg:mt-[1.875rem]  mx-auto flex justify-between items-center  relative px-4 py-2 nav-md:py-0 font-bebasneue',
@@ -243,7 +252,7 @@ function Navbar() {
                     transition={{
                         ease: 'linear',
                     }}
-                    className="fixed w-screen top-0 left-0 h-screen overflow-auto  bg-white z-[-1] "
+                    className="fixed w-full top-0 left-0 h-screen overflow-auto bg-white z-[-1]"
                 >
                     <nav className="flex flex-col justify-between  min-h-screen pt-20 px-5" aria-label="Mobile navigation">
                         <ul className="flex-1">
@@ -319,11 +328,31 @@ function DesktopNavbarItem({ link }) {
         isWhite === 'WHITE' ? '/ui/down-arrow-white.png' : '/ui/down-arrow-black.png';
     const pathname = usePathname();
 
+    const [menuOpen, setMenuOpen] = useState(false);
+
     return (
-        <div className={twMerge('group/main relative', color)}>
+        <div
+            className={twMerge('group/main relative', color)}
+            onMouseEnter={() => setMenuOpen(true)}
+            onMouseLeave={() => setMenuOpen(false)}
+            onFocus={() => setMenuOpen(true)}
+            onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) {
+                    setMenuOpen(false);
+                }
+            }}
+            onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                    setMenuOpen(false);
+                    e.currentTarget.querySelector('a')?.blur();
+                }
+            }}
+        >
             <Link
-                className="flex  items-center justify-center gap-1 px-2 py-6 "
+                className="flex items-center justify-center gap-1 px-2 py-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DD846E]"
                 href={link.href}
+                aria-haspopup={hasDropdown ? 'true' : undefined}
+                aria-expanded={hasDropdown ? menuOpen : undefined}
             >
                 {hasDropdown ? (
                     link.href === pathname ? (
@@ -336,19 +365,19 @@ function DesktopNavbarItem({ link }) {
                     ) : (
                         <img
                             className={twMerge(
-                                'shrink-0 opacity-0 group-hover/main:opacity-100 transition-transform block w-[15px] -translate-y-[2px]',
-                                link.href === pathname && 'opacity-1'
+                                'shrink-0 opacity-0 group-hover/main:opacity-100 group-focus-within/main:opacity-100 transition-transform block w-[15px] -translate-y-[2px]',
+                                link.href === pathname && 'opacity-100'
                             )}
                             src={arrow}
-                            alt="expand-links"
+                            alt=""
                         />
                     )
                 ) : (
                     <div
                         className={twMerge(
-                            'h-[6px] w-[6px] ml-2 shrink-0 opacity-0 -translate-y-[2px]  group-hover/main:opacity-100',
+                            'h-[6px] w-[6px] ml-2 shrink-0 opacity-0 -translate-y-[2px] group-hover/main:opacity-100 group-focus-within/main:opacity-100',
                             bgColor,
-                            link.href === pathname && 'opacity-1'
+                            link.href === pathname && 'opacity-100'
                         )}
                     ></div>
                 )}
@@ -357,7 +386,10 @@ function DesktopNavbarItem({ link }) {
             </Link>
             <ul
                 className={twMerge(
-                    `absolute left-0 mt-2 ml-0   w-52 hidden top-[90%] group-hover/main:block backdrop-blur-[32px]`,
+                    `absolute left-0 mt-2 ml-0 w-52 top-[90%] backdrop-blur-[32px]`,
+                    menuOpen
+                        ? 'block'
+                        : 'hidden group-hover/main:block group-focus-within/main:block',
                     blurBg
                 )}
             >
@@ -372,11 +404,15 @@ function DesktopNavbarItem({ link }) {
                         >
                             <div
                                 className={twMerge(
-                                    'h-[6px] w-[6px] ml-2 shrink-0 opacity-0  group-hover/sub:opacity-100 -translate-y-[2px]',
+                                    'h-[6px] w-[6px] ml-2 shrink-0 opacity-0 group-hover/sub:opacity-100 group-focus-within:opacity-100 -translate-y-[2px]',
                                     bgColor
                                 )}
                             ></div>
-                            <Link className="tracking-link" href={item.href}>
+                            <Link
+                                className="tracking-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DD846E]"
+                                href={item.href}
+                                onClick={() => setMenuOpen(false)}
+                            >
                                 {item.label}
                             </Link>
                         </li>
@@ -387,24 +423,25 @@ function DesktopNavbarItem({ link }) {
 }
 
 function MobileNavbarItem({ link, openedLabel, setOpenedLabel, setClose }) {
+    const isExpanded = openedLabel === link.label;
     return (
         <div className="border-b border-[#696969]">
             {link.node && link.node.length > 0 ? (
                 <button
+                    type="button"
+                    aria-expanded={isExpanded}
                     onClick={() =>
                         setOpenedLabel((prev) =>
                             prev === link.label ? '' : link.label
                         )
                     }
-                    className="flex justify-between items-center w-full font-bebasneue text-[#656565] [-webkit-text-stroke-width:0.2] [-webkit-text-stroke-color:#FFF] py-4 "
+                    className="flex justify-between items-center w-full font-bebasneue text-[#404040] [-webkit-text-stroke-width:0.2px] [-webkit-text-stroke-color:#FFF] py-4"
                 >
                     <span>{link.label}</span>
                     <FaArrowRightLong
                         className={twMerge(
                             'text-black transition-transform',
-                            openedLabel === link.label &&
-                                link.node &&
-                                'rotate-45'
+                            isExpanded && link.node && 'rotate-45'
                         )}
                     />
                 </button>
@@ -412,7 +449,7 @@ function MobileNavbarItem({ link, openedLabel, setOpenedLabel, setClose }) {
                 <Link
                     href={link.href}
                     onClick={setClose}
-                    className="flex justify-between items-center w-full font-bebasneue text-[#656565] [-webkit-text-stroke-width:0.2] [-webkit-text-stroke-color:#FFF] py-4 "
+                    className="flex justify-between items-center w-full font-bebasneue text-[#404040] [-webkit-text-stroke-width:0.2px] [-webkit-text-stroke-color:#FFF] py-4"
                 >
                     <span>{link.label}</span>
                     <FaArrowRightLong
@@ -449,7 +486,7 @@ function MobileNavbarItem({ link, openedLabel, setOpenedLabel, setClose }) {
                                         onClick={() => {
                                             setClose();
                                         }}
-                                        className="flex justify-between items-center font-bebasneue text-[#656565] [-webkit-text-stroke-width:0.2] [-webkit-text-stroke-color:#FFF] py-2 "
+                                        className="flex justify-between items-center font-bebasneue text-[#404040] [-webkit-text-stroke-width:0.2px] [-webkit-text-stroke-color:#FFF] py-2"
                                     >
                                         <span>{link.label}</span>
                                         <FaArrowRightLong className="text-black" />

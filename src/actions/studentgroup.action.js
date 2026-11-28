@@ -1,20 +1,19 @@
 'use server';
 
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/db';
 import StudentGroup from '@/lib/models/StudentGroup';
 import { isAuthenticated } from '@/lib/auth';
+import { studentGroupSchema } from '@/lib/validations';
 
-export async function createStudentGroup({ name, description, logoUrl }) {
+export async function createStudentGroup(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = studentGroupSchema.parse(data);
         await dbConnect();
-        const newStudentGroup = new StudentGroup({
-            name,
-            description,
-            logoUrl,
-        });
+        const newStudentGroup = new StudentGroup(validated);
         await newStudentGroup.save();
         return {
             data: 'Successfully Created',
@@ -37,18 +36,19 @@ export async function getStudentGroups() {
     }
 }
 
-export async function updateStudentGroup(
-    studentGroupId,
-    { name, description, logoUrl }
-) {
+export async function updateStudentGroup(studentGroupId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(studentGroupId)) {
+            throw new Error('Invalid student group ID');
+        }
+        const validated = studentGroupSchema.parse(data);
         await dbConnect();
         const updatedStudentGroup = await StudentGroup.findByIdAndUpdate(
             studentGroupId,
-            { name, description, logoUrl },
+            validated,
             { new: true }
         );
         if (!updatedStudentGroup) {
@@ -65,6 +65,9 @@ export async function deleteStudentGroup(studentGroupId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(studentGroupId)) {
+            throw new Error('Invalid student group ID');
         }
         await dbConnect();
         const deletedStudentGroup =

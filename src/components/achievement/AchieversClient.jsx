@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
@@ -33,18 +33,6 @@ function PrevArrow({ onClick }) {
     );
 }
 
-const sliderSettings = {
-    dots: false,
-    infinite: true,
-    speed: 600,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2800,
-    nextArrow: <NextArrow />,
-    prevArrow: <PrevArrow />,
-};
-
 function TopperCard({ topper, category }) {
     return (
         <div className="flex flex-col bg-white border border-black justify-start items-center h-auto w-full max-w-[280px] mx-auto overflow-hidden">
@@ -76,7 +64,19 @@ function TopperCard({ topper, category }) {
     );
 }
 
-function CategoryCarousel({ category, toppers }) {
+function CategoryCarousel({ category, toppers, autoplay }) {
+    const sliderSettings = {
+        dots: false,
+        infinite: true,
+        speed: 600,
+        slidesToShow: 1,
+        slidesToScroll: 1,
+        autoplay,
+        autoplaySpeed: 2800,
+        nextArrow: <NextArrow />,
+        prevArrow: <PrevArrow />,
+    };
+
     return (
         <div className="relative w-full">
             <Slider {...sliderSettings}>
@@ -92,6 +92,15 @@ function CategoryCarousel({ category, toppers }) {
 
 export default function AchieversClient({ byCategory }) {
     const categories = Object.keys(byCategory);
+    const [autoplay, setAutoplay] = useState(true);
+
+    useEffect(() => {
+        const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const update = () => setAutoplay(!mq.matches);
+        update();
+        mq.addEventListener('change', update);
+        return () => mq.removeEventListener('change', update);
+    }, []);
 
     return (
         <div className="container max-w-7xl mx-auto bg-white py-10 px-4 md:px-8">
@@ -114,6 +123,7 @@ export default function AchieversClient({ byCategory }) {
                                 key={category}
                                 category={category}
                                 toppers={byCategory[category]}
+                                autoplay={autoplay}
                             />
                         ))}
                     </div>
@@ -121,7 +131,7 @@ export default function AchieversClient({ byCategory }) {
 
                 <div className="text-center w-full pt-10">
                     <Link
-                        href="/achievement/more-acheivers"
+                        href="/achievement/achievers"
                         className="inline-block bg-black text-white px-6 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-[#DD846E] hover:text-black transition-colors"
                     >
                         View All Achievers →

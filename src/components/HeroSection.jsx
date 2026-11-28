@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { MdOutlineNotifications } from 'react-icons/md';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+import { motion } from 'framer-motion';
 import ColoredSection from './ColoredSection';
 
 function HeroSection() {
@@ -14,7 +13,6 @@ function HeroSection() {
     const [hasAutoOpened, setHasAutoOpened] = useState(false);
 
     useEffect(() => {
-        AOS.init({ duration: 1000 });
         const video = videoRef.current;
         if (!video) return;
 
@@ -91,8 +89,9 @@ function HeroSection() {
                     muted
                     loop
                     playsInline
-                    preload="auto"
-                    className={`w-full h-full object-cover absolute top-0 inset-0 z-0 transition-opacity duration-700 ${
+                    preload="metadata"
+                    poster="/ui/placeholder-image.jpeg"
+                    className={`w-full h-full object-cover absolute top-0 inset-0 z-0 transition-opacity duration-700 motion-reduce:hidden ${
                         isVideoLoaded ? 'opacity-100' : 'opacity-0'
                     }`}
                 >
@@ -105,9 +104,11 @@ function HeroSection() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none z-[1]" />
 
                 {/* Hero Title & Subtitle */}
-                <div
+                <motion.div
+                    initial={{ x: -60, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ delay: 0.3, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                     className="flex gap-2.5 items-start absolute bottom-0 left-0 w-full p-6 sm:p-8 lg:p-12 text-white z-10"
-                    data-aos="fade-right"
                 >
                     <div className="lg:w-3 lg:h-3 w-2 h-2 mt-2 sm:mt-3 bg-white shrink-0" />
                     <div>
@@ -119,25 +120,30 @@ function HeroSection() {
                             PALAKKAD
                         </p>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* Notification Bell Icon */}
-                <div
+                <motion.button
+                    type="button"
                     ref={notificationRef}
                     onClick={toggleNotification}
+                    aria-label="Toggle department notifications"
+                    aria-expanded={isVisible}
+                    initial={{ x: 60, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ delay: 0.5, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     className="absolute bottom-44 sm:bottom-48 right-0 mt-48 box-content px-3 py-2 w-12 rounded-l-sm cursor-pointer z-20"
                     style={{
                         background: 'rgba(255, 255, 255, 0.10)',
                         backdropFilter: 'blur(30px)',
                         WebkitBackdropFilter: 'blur(30px)',
                     }}
-                    data-aos="fade-left"
                 >
                     <MdOutlineNotifications
                         style={{ color: '#FFFFFF' }}
                         size={26}
                     />
-                </div>
+                </motion.button>
 
                 {/* Notification Popup Modal */}
                 {isVisible && (

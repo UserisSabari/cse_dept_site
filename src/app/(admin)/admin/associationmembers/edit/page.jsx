@@ -15,7 +15,9 @@ const EditAssociationMemberPage = () => {
     const fetchAssociationMembers = useCallback(async () => {
         try {
             setLoading(true);
-            const associationMembers = await getAssociationMembers();
+            const associationMembers = await getAssociationMembers({
+                includeFallback: false,
+            });
             setAssociationMemberList(associationMembers);
         } catch (error) {
             console.error('Failed to fetch association members:', error);

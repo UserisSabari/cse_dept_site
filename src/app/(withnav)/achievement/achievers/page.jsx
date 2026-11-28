@@ -1,5 +1,5 @@
 import { getTopperList } from '@/actions/topper.action';
-import MoreAchieversClient from './MoreAchieversClient';
+import MoreAchieversClient from '@/components/achievement/MoreAchieversClient';
 import ColoredSection from '@/components/ColoredSection';
 
 export const revalidate = 3600;

@@ -1,27 +1,31 @@
 'use server';
 
+import mongoose from 'mongoose';
 import dbConnect from '../lib/db';
 import Poster from '../lib/models/Poster';
 import { isAuthenticated } from '../lib/auth';
+import { posterSchema } from '../lib/validations';
 
 export async function getPosters() {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const posters = await Poster.find({}).lean();
         return JSON.parse(JSON.stringify(posters));
     } catch (error) {
         console.error('Failed to fetch posters:', error);
-        throw new Error(error.message || 'Failed to fetch posters');
+        return [];
     }
 }
 
-export async function createPoster({ name, imageUrl, description }) {
+export async function createPoster(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = posterSchema.parse(data);
         await dbConnect();
-        const newPoster = new Poster({ name, imageUrl, description });
+        const newPoster = new Poster(validated);
         await newPoster.save();
         return {
             message: 'Poster created successfully',
@@ -32,18 +36,19 @@ export async function createPoster({ name, imageUrl, description }) {
     }
 }
 
-export async function updatePoster(
-    posterId,
-    { name, imageUrl, description }
-) {
+export async function updatePoster(posterId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(posterId)) {
+            throw new Error('Invalid poster ID');
+        }
+        const validated = posterSchema.parse(data);
         await dbConnect();
         const updatedPoster = await Poster.findByIdAndUpdate(
             posterId,
-            { name, imageUrl, description },
+            validated,
             { new: true }
         );
         if (!updatedPoster) {
@@ -60,6 +65,9 @@ export async function deletePoster(posterId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(posterId)) {
+            throw new Error('Invalid poster ID');
         }
         await dbConnect();
         const deletedPoster = await Poster.findByIdAndDelete(posterId);

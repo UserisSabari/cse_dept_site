@@ -98,8 +98,34 @@ body {
     width: 200%;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .animate-marquee,
+    [style*='scrollLeft'],
+    [style*='scrollRight'] {
+        animation: none !important;
+        width: 100% !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.5rem;
+    }
+}
+
 @layer base {
     :root {
+        /* Public Department Design Tokens */
+        --bg-page: #ffffff;
+        --bg-surface: #f6f6f5;
+        --bg-inverse: #0a0a0a;
+        --ink-primary: #111111;
+        --ink-secondary: #404040;
+        --ink-muted: #595959;
+        --ink-inverse: #ffffff;
+        --accent-coral: #dd846e;
+        --accent-coral-text: #a9442e;
+        --border-strong: #000000;
+        --border-subtle: rgba(0, 0, 0, 0.15);
+
+        /* Admin / shadcn/ui Semantic Tokens */
         --background: 0 0% 100%;
         --foreground: 240 10% 3.9%;
         --card: 0 0% 100%;

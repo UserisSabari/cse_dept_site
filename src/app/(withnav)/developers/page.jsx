@@ -1,7 +1,7 @@
 'use client';
 import ColoredSection from '@/components/ColoredSection';
 import Image from 'next/image';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ImLinkedin2 } from 'react-icons/im';
 import { FaGithub } from 'react-icons/fa6';
 import { FaBehance } from 'react-icons/fa';
@@ -136,12 +136,26 @@ function DeveloperCard({ item }) {
 }
 
 export default function Developers() {
+    const [manualPaused, setManualPaused] = useState(false);
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
     const isPaused = useRef(false);
     const requestRef = useRef(null);
     const xPercent = useRef(0);
     const trackRef = useRef(null);
 
     useEffect(() => {
+        const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const update = () => setPrefersReducedMotion(mq.matches);
+        update();
+        mq.addEventListener('change', update);
+        return () => mq.removeEventListener('change', update);
+    }, []);
+
+    useEffect(() => {
+        if (prefersReducedMotion || manualPaused) {
+            if (requestRef.current) cancelAnimationFrame(requestRef.current);
+            return;
+        }
         const animate = () => {
             if (!isPaused.current && trackRef.current) {
                 if (xPercent.current <= -50) {
@@ -155,9 +169,9 @@ export default function Developers() {
 
         requestRef.current = requestAnimationFrame(animate);
         return () => cancelAnimationFrame(requestRef.current);
-    }, []);
+    }, [prefersReducedMotion, manualPaused]);
 
-    const marqueeData = [...data, ...data];
+    const marqueeData = prefersReducedMotion ? data : [...data, ...data];
 
     return (
         <ColoredSection color="WHITE">
@@ -166,16 +180,28 @@ export default function Developers() {
                 className="bg-black min-h-screen text-white px-4 md:px-8 pt-28 pb-16 overflow-hidden"
             >
                 <div className="container max-w-7xl mx-auto">
-                    <div className="flex items-end border-b border-white/25 pb-4 mb-10">
-                        <span className="w-3.5 h-3.5 bg-white mb-3 mr-3 shrink-0" />
-                        <h1 className="font-bebasneue text-[44px] md:text-[72px] leading-none uppercase tracking-wide text-white">
-                            Meet Our Team
-                        </h1>
+                    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/25 pb-4 mb-10">
+                        <div className="flex items-end">
+                            <span className="w-3.5 h-3.5 bg-white mb-3 mr-3 shrink-0" />
+                            <h1 className="font-bebasneue text-[44px] md:text-[72px] leading-none uppercase tracking-wide text-white">
+                                Meet Our Team
+                            </h1>
+                        </div>
+                        {!prefersReducedMotion && (
+                            <button
+                                type="button"
+                                aria-pressed={manualPaused}
+                                onClick={() => setManualPaused((prev) => !prev)}
+                                className="px-4 py-2 border border-white/40 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#DD846E] hover:text-black hover:border-[#DD846E] transition-colors"
+                            >
+                                {manualPaused ? 'Resume Scroll' : 'Pause Scroll'}
+                            </button>
+                        )}
                     </div>
                 </div>
 
                 <div
-                    className="mt-6 w-full overflow-hidden"
+                    className={`mt-6 w-full ${prefersReducedMotion ? 'overflow-x-auto' : 'overflow-hidden'}`}
                     onMouseEnter={() => {
                         isPaused.current = true;
                     }}
@@ -185,11 +211,16 @@ export default function Developers() {
                 >
                     <div
                         ref={trackRef}
-                        className="flex space-x-6 will-change-transform"
-                        style={{ width: 'max-content' }}
+                        className={`flex gap-6 ${prefersReducedMotion ? 'flex-wrap justify-center max-w-7xl mx-auto' : 'will-change-transform'}`}
+                        style={{ width: prefersReducedMotion ? 'auto' : 'max-content' }}
                     >
                         {marqueeData.map((item, index) => (
-                            <DeveloperCard key={`${item.name}-${index}`} item={item} />
+                            <div
+                                key={`${item.name}-${index}`}
+                                aria-hidden={!prefersReducedMotion && index >= data.length ? 'true' : undefined}
+                            >
+                                <DeveloperCard item={item} />
+                            </div>
                         ))}
                     </div>
                 </div>

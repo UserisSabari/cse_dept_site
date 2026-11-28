@@ -14,6 +14,14 @@ const successStorySchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    title: {
+        type: String,
+        default: '',
+    },
+    description: {
+        type: String,
+        default: '',
+    },
     year: {
         type: Number,
         required: true,

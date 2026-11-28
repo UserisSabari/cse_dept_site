@@ -136,6 +136,18 @@ export const SIDEBAR_LINKS = [
                 icon: Layers,
                 id: 'facility',
             },
+            {
+                label: 'Placements',
+                href: '/admin/placements/edit',
+                icon: Award,
+                id: 'placements',
+            },
+            {
+                label: 'Success Stories',
+                href: '/admin/success-stories/edit',
+                icon: Trophy,
+                id: 'success-stories',
+            },
         ],
     },
 ];
@@ -144,13 +156,12 @@ export function getPageTitle(pathname) {
     if (pathname === '/admin' || pathname === '/admin/faculty/edit') {
         return 'Employees';
     }
-    if (pathname === '/admin/saved') return 'Saved Requests';
-    if (pathname === '/admin/request-status') return 'Request Status';
     if (pathname.includes('/faculty/update/')) return 'Edit Employee';
     if (pathname === '/admin/facility/edit') return 'Facilities';
     if (pathname === '/admin/student/edit') return 'Students';
     if (pathname === '/admin/studentgroup/edit') return 'Student Groups';
-    if (pathname === '/admin/accredition/edit') return 'Accredition';
+    if (pathname === '/admin/placements/edit') return 'Placements';
+    if (pathname === '/admin/success-stories/edit') return 'Success Stories';
 
     const segment = pathname.split('/')[2];
     const map = {

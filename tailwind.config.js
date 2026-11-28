@@ -30,6 +30,9 @@ module.exports = withUt({
             colors: {
                 coral: '#DD846E',
                 'coral-dark': '#C7745E',
+                'coral-text': '#A9442E',
+                surface: '#F6F6F5',
+                'ink-muted': '#595959',
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',
                 card: {

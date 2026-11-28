@@ -16,15 +16,15 @@ const blogSchema = new mongoose.Schema(
         },
         authorPosition: {
             type: String,
-            required: true,
+            default: '',
         },
         authorImage: {
             type: String,
-            required: true,
+            default: '',
         },
         authorLinkedin: {
             type: String,
-            required: true,
+            default: '',
         },
         content: {
             type: String,

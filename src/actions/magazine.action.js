@@ -1,5 +1,6 @@
 'use server';
 
+import mongoose from 'mongoose';
 import dbConnect from '../lib/db';
 import Magazine from '../lib/models/Magazine';
 import { isAuthenticated } from '../lib/auth';
@@ -49,6 +50,9 @@ export async function updateMagazine(magazineId, data) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(magazineId)) {
+            throw new Error('Invalid magazine ID');
+        }
         const validated = magazineSchema.parse({
             ...data,
             date:
@@ -80,6 +84,9 @@ export async function deleteMagazine(magazineId) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(magazineId)) {
+            throw new Error('Invalid magazine ID');
+        }
         await dbConnect();
         const deletedMagazine = await Magazine.findByIdAndDelete(magazineId);
         if (!deletedMagazine) {
@@ -94,7 +101,8 @@ export async function deleteMagazine(magazineId) {
 
 export async function getMagazinesByCategory(category) {
     try {
-        await dbConnect();
+        const conn = await dbConnect();
+        if (!conn) return [];
         const magazines = await Magazine.find({ category }).sort({ date: -1 }).lean();
         return JSON.parse(JSON.stringify(magazines));
     } catch (error) {

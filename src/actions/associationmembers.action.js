@@ -1,34 +1,23 @@
 'use server';
 
+import mongoose from 'mongoose';
+import { revalidatePath } from 'next/cache';
 import dbConnect from '@/lib/db';
 import AssociationMember from '@/lib/models/AssociationMember';
 import { isAuthenticated } from '@/lib/auth';
+import { associationMemberSchema } from '@/lib/validations';
 import { ALL_ASSOCIATION_MEMBERS } from '@/data/association';
 
-export async function createAssociationMember({
-    name,
-    year,
-    designation,
-    mailId,
-    imageUrl,
-    linkedinUrl = '',
-    about = '',
-}) {
+export async function createAssociationMember(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = associationMemberSchema.parse(data);
         await dbConnect();
-        const newMember = new AssociationMember({
-            name,
-            year,
-            designation,
-            mailId,
-            imageUrl,
-            linkedinUrl,
-            about,
-        });
+        const newMember = new AssociationMember(validated);
         await newMember.save();
+        revalidatePath('/people');
         return {
             message: 'Association member created successfully',
         };
@@ -38,7 +27,7 @@ export async function createAssociationMember({
     }
 }
 
-export async function getAssociationMembers() {
+export async function getAssociationMembers({ includeFallback = true } = {}) {
     try {
         const conn = await dbConnect();
         if (conn) {
@@ -47,33 +36,35 @@ export async function getAssociationMembers() {
                 return JSON.parse(JSON.stringify(members));
             }
         }
-        return ALL_ASSOCIATION_MEMBERS;
+        return includeFallback ? ALL_ASSOCIATION_MEMBERS : [];
     } catch (error) {
         console.error(
             'Failed to fetch association members from db, using fallback:',
             error
         );
-        return ALL_ASSOCIATION_MEMBERS;
+        return includeFallback ? ALL_ASSOCIATION_MEMBERS : [];
     }
 }
 
-export async function updateAssociationMember(
-    memberId,
-    { name, year, designation, mailId, imageUrl, linkedinUrl = '', about = '' }
-) {
+export async function updateAssociationMember(memberId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(memberId)) {
+            throw new Error('Invalid association member ID');
+        }
+        const validated = associationMemberSchema.parse(data);
         await dbConnect();
         const updatedMember = await AssociationMember.findByIdAndUpdate(
             memberId,
-            { name, year, designation, mailId, imageUrl, linkedinUrl, about },
+            validated,
             { new: true }
         );
         if (!updatedMember) {
             throw new Error('Association member not found');
         }
+        revalidatePath('/people');
         return { message: 'Association member updated successfully' };
     } catch (error) {
         console.error('Failed to update association member:', error);
@@ -86,12 +77,16 @@ export async function deleteAssociationMember(memberId) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(memberId)) {
+            throw new Error('Invalid association member ID');
+        }
         await dbConnect();
         const deletedMember =
             await AssociationMember.findByIdAndDelete(memberId);
         if (!deletedMember) {
             throw new Error('Association member not found');
         }
+        revalidatePath('/people');
         return { message: 'Association member deleted successfully' };
     } catch (error) {
         console.error('Failed to delete association member:', error);

@@ -8,7 +8,7 @@ import EditDialog from '../ui/EditDialog';
 import SyllabusForm from './SyllabusForm';
 import { deleteSyllabus } from '@/actions/syllabus.action';
 
-const SyllabusList = ({ syllabusList, loading, refresh }) => {
+const SyllabusList = ({ courses = [], syllabusList, loading, refresh }) => {
     const [editingItem, setEditingItem] = useState(null);
 
     const columns = [
@@ -23,6 +23,16 @@ const SyllabusList = ({ syllabusList, loading, refresh }) => {
                         : item.course}
                 </span>
             ),
+        },
+        {
+            key: 'syllabus',
+            header: 'Syllabus Title',
+            cell: (item) => item.syllabus || '—',
+        },
+        {
+            key: 'sem',
+            header: 'Semester',
+            cell: (item) => item.sem || '—',
         },
         {
             key: 'yearOfScheme',
@@ -68,6 +78,7 @@ const SyllabusList = ({ syllabusList, loading, refresh }) => {
             >
                 {editingItem && (
                     <SyllabusForm
+                        courses={courses}
                         initialData={editingItem}
                         onSuccess={() => {
                             setEditingItem(null);

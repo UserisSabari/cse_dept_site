@@ -1,7 +1,58 @@
+const IPV4_REGEX = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+
 /**
- * Security helper to validate URLs against SSRF (Server-Side Request Forgery).
- * Blocks non-HTTPS schemes, localhost, private IP ranges (RFC 1918),
- * link-local/cloud metadata IP ranges (169.254.0.0/16), and IPv6 loopback/link-local.
+ * Checks whether an IPv4 or IPv6 literal belongs to loopback, private, link-local,
+ * carrier-grade NAT, or reserved ranges (browser-safe pure implementation).
+ */
+export function isPrivateOrReservedIp(ip) {
+    const normalized = String(ip || '').trim().replace(/^\[|\]$/g, '').toLowerCase();
+    if (!normalized) return true;
+
+    // Handle IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1 or ::ffff:7f00:1)
+    if (normalized.startsWith('::ffff:')) {
+        const mapped = normalized.slice(7);
+        if (IPV4_REGEX.test(mapped)) {
+            return isPrivateOrReservedIp(mapped);
+        }
+        const hexMatch = mapped.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+        if (hexMatch) {
+            const hi = parseInt(hexMatch[1], 16);
+            const lo = parseInt(hexMatch[2], 16);
+            const v4 = `${(hi >> 8) & 255}.${hi & 255}.${(lo >> 8) & 255}.${lo & 255}`;
+            return isPrivateOrReservedIp(v4);
+        }
+        return true;
+    }
+
+    const v4Match = normalized.match(IPV4_REGEX);
+    if (v4Match) {
+        const parts = v4Match.slice(1).map(Number);
+        if (parts.some((n) => n < 0 || n > 255)) return true;
+        const [a, b] = parts;
+        if (a === 127) return true; // Loopback
+        if (a === 10) return true; // RFC 1918 10.0.0.0/8
+        if (a === 172 && b >= 16 && b <= 31) return true; // RFC 1918 172.16.0.0/12
+        if (a === 192 && b === 168) return true; // RFC 1918 192.168.0.0/16
+        if (a === 169 && b === 254) return true; // Link-local / Cloud metadata
+        if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
+        if (a === 0 || a >= 224) return true; // Unspecified / Multicast / Reserved
+        return false;
+    }
+
+    if (normalized.includes(':')) {
+        if (normalized === '::1' || normalized === '::') return true;
+        const firstHextet = parseInt(normalized.split(':')[0] || '0', 16);
+        if ((firstHextet & 0xfe00) === 0xfc00) return true; // fc00::/7 Unique local
+        if ((firstHextet & 0xffc0) === 0xfe80) return true; // fe80::/10 Link-local
+        if ((firstHextet & 0xff00) === 0xff00) return true; // Multicast
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Browser- and server-safe helper to validate URLs against SSRF and unsafe schemes.
  */
 export function isSafeUrl(rawUrl) {
     try {
@@ -9,9 +60,8 @@ export function isSafeUrl(rawUrl) {
         if (parsed.protocol !== 'https:') {
             return false;
         }
-        const hostname = parsed.hostname.toLowerCase();
+        const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
 
-        // Disallow localhost and internal local patterns
         if (
             hostname === 'localhost' ||
             hostname.endsWith('.local') ||
@@ -21,34 +71,25 @@ export function isSafeUrl(rawUrl) {
             return false;
         }
 
-        // Disallow private / loopback / link-local IP addresses (IPv4)
-        const ipv4Regex = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
-        const match = hostname.match(ipv4Regex);
-        if (match) {
-            const [, a, b, c, d] = match.map(Number);
-            if (a > 255 || b > 255 || c > 255 || d > 255) return false;
-            if (a === 127) return false; // Loopback
-            if (a === 10) return false; // Private 10.0.0.0/8
-            if (a === 172 && b >= 16 && b <= 31) return false; // Private 172.16.0.0/12
-            if (a === 192 && b === 168) return false; // Private 192.168.0.0/16
-            if (a === 169 && b === 254) return false; // Link-local / Cloud metadata 169.254.0.0/16
-            if (a === 0 || a >= 224) return false; // Reserved / Broadcast / Multicast
-        }
-
-        // Disallow IPv6 loopback and private/link-local ranges
-        if (hostname.startsWith('[') || hostname.includes(':')) {
-            if (
-                hostname.includes('::1') ||
-                hostname.includes('fe80:') ||
-                hostname.includes('fc00:') ||
-                hostname.includes('fd00:')
-            ) {
-                return false;
-            }
+        if (IPV4_REGEX.test(hostname) || hostname.includes(':')) {
+            return !isPrivateOrReservedIp(hostname);
         }
 
         return true;
     } catch {
         return false;
     }
+}
+
+/**
+ * Verifies whether an email address matches a comma-separated allowlist (fails closed).
+ */
+export function isEmailAuthorized(email, allowlistEnv) {
+    if (!email || typeof email !== 'string' || !allowlistEnv) return false;
+    const allowed = String(allowlistEnv)
+        .split(',')
+        .map((entry) => entry.trim().toLowerCase())
+        .filter(Boolean);
+    if (allowed.length === 0) return false;
+    return allowed.includes(email.trim().toLowerCase());
 }

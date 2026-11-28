@@ -1,16 +1,29 @@
 'use server';
 
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/db';
 import Event from '@/lib/models/Event';
 import { isAuthenticated } from '@/lib/auth';
 import { eventSchema } from '@/lib/validations';
+
+function sanitizeEventPayload(validated) {
+    const rawLinks = Array.isArray(validated.regLinks)
+        ? validated.regLinks
+        : validated.regLinks
+          ? [validated.regLinks]
+          : [];
+    return {
+        ...validated,
+        regLinks: rawLinks.map((link) => String(link || '').trim()).filter(Boolean),
+    };
+}
 
 export async function createEvent(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
-        const validated = eventSchema.parse(data);
+        const validated = sanitizeEventPayload(eventSchema.parse(data));
         await dbConnect();
         const newEvent = new Event(validated);
         await newEvent.save();
@@ -37,6 +50,7 @@ export async function getEvents() {
 
 export async function getEventById(id) {
     try {
+        if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
         const conn = await dbConnect();
         if (!conn) return null;
         const event = await Event.findById(id).lean();
@@ -53,7 +67,10 @@ export async function updateEvent(eventId, data) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
-        const validated = eventSchema.parse(data);
+        if (!mongoose.Types.ObjectId.isValid(eventId)) {
+            throw new Error('Invalid event ID');
+        }
+        const validated = sanitizeEventPayload(eventSchema.parse(data));
         await dbConnect();
         const updatedEvent = await Event.findByIdAndUpdate(eventId, validated, {
             new: true,
@@ -72,6 +89,9 @@ export async function deleteEvent(eventId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(eventId)) {
+            throw new Error('Invalid event ID');
         }
         await dbConnect();
         const deletedEvent = await Event.findByIdAndDelete(eventId);

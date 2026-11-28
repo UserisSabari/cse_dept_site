@@ -20,14 +20,12 @@ export async function getBlogs() {
 
 export async function getBlogById(id) {
     try {
-        if (!id) return null;
+        if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
         const conn = await dbConnect();
         if (!conn) return null;
-        if (mongoose.Types.ObjectId.isValid(id)) {
-            const blog = await Blog.findById(id).lean();
-            if (blog) {
-                return JSON.parse(JSON.stringify(blog));
-            }
+        const blog = await Blog.findById(id).lean();
+        if (blog) {
+            return JSON.parse(JSON.stringify(blog));
         }
         return null;
     } catch (error) {
@@ -59,6 +57,9 @@ export async function updateBlog(blogId, data) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(blogId)) {
+            throw new Error('Invalid blog ID');
+        }
         const validated = blogSchema.parse(data);
         await dbConnect();
         const updatedBlog = await Blog.findByIdAndUpdate(blogId, validated, {
@@ -78,6 +79,9 @@ export async function deleteBlog(blogId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(blogId)) {
+            throw new Error('Invalid blog ID');
         }
         await dbConnect();
         const deletedBlog = await Blog.findByIdAndDelete(blogId);

@@ -5,6 +5,10 @@ import {
     blogSchema,
     eventSchema,
     magazineSchema,
+    syllabusSchema,
+    subjectSchema,
+    placementStatSchema,
+    successStorySchema,
 } from '../src/lib/validations/index.js';
 
 test('Validation: Core Schema Enforcement', async (t) => {
@@ -66,5 +70,68 @@ test('Validation: Core Schema Enforcement', async (t) => {
             driveUrl: 'https://example.com/doc.pdf',
         });
         assert.equal(result.success, false);
+    });
+
+    await t.test('syllabusSchema matches Mongoose Syllabus model fields', () => {
+        const valid = syllabusSchema.safeParse({
+            course: '507f1f77bcf86cd799439011',
+            yearOfScheme: '2024',
+            sem: 'S1 - S8',
+            syllabus: 'B.Tech CSE 2024 Scheme',
+            pdfUrl: 'https://utfs.io/f/syllabus.pdf',
+        });
+        assert.equal(valid.success, true);
+
+        const missingSyllabusTitle = syllabusSchema.safeParse({
+            course: '507f1f77bcf86cd799439011',
+            yearOfScheme: '2024',
+            pdfUrl: 'https://utfs.io/f/syllabus.pdf',
+        });
+        assert.equal(missingSyllabusTitle.success, false);
+    });
+
+    await t.test('subjectSchema enforces semester and subCode fields', () => {
+        const valid = subjectSchema.safeParse({
+            courseId: '507f1f77bcf86cd799439011',
+            yearOfScheme: '2019',
+            semester: 'S5',
+            subCode: 'CST301',
+            name: 'Formal Languages and Automata Theory',
+            description: 'Core theory course',
+            pdfUrl: 'https://utfs.io/f/cst301.pdf',
+        });
+        assert.equal(valid.success, true);
+    });
+
+    await t.test('placementStatSchema coerces offersCount and restricts enums', () => {
+        const valid = placementStatSchema.safeParse({
+            batch: '2022-26',
+            program: 'B.Tech',
+            category: 'Company-wise',
+            companyOrStudentName: 'TCS',
+            offersCount: '12',
+        });
+        assert.equal(valid.success, true);
+        assert.equal(valid.data.offersCount, 12);
+
+        const badProgram = placementStatSchema.safeParse({
+            batch: '2022-26',
+            program: 'Diploma',
+            category: 'Company-wise',
+            companyOrStudentName: 'TCS',
+        });
+        assert.equal(badProgram.success, false);
+    });
+
+    await t.test('successStorySchema validates alumni/student entries', () => {
+        const valid = successStorySchema.safeParse({
+            personType: 'alumni',
+            name: 'Ananya S.',
+            person: 'Software Engineer',
+            title: 'Global Hackathon Winner',
+            year: '2024',
+        });
+        assert.equal(valid.success, true);
+        assert.equal(valid.data.year, 2024);
     });
 });

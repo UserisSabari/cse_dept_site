@@ -75,20 +75,20 @@ export default async function Academics() {
                                     <div>
                                         <div className="flex items-center justify-between gap-2 mb-2">
                                             <span className="text-[11px] font-bold uppercase tracking-wider bg-black text-white px-2 py-0.5">
-                                                {sub.sem || 'Semester'}
+                                                {sub.semester || sub.sem || 'Semester'}
                                             </span>
-                                            {sub.courseCode && (
+                                            {(sub.subCode || sub.courseCode) && (
                                                 <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
-                                                    {sub.courseCode}
+                                                    {sub.subCode || sub.courseCode}
                                                 </span>
                                             )}
                                         </div>
                                         <h3 className="font-bebasneue text-2xl tracking-wide uppercase text-black">
                                             {sub.name}
                                         </h3>
-                                        {sub.courseId?.name && (
-                                            <p className="text-xs text-neutral-600 mt-1">
-                                                {sub.courseId.name}
+                                        {(sub.courseId?.name || sub.yearOfScheme) && (
+                                            <p className="text-xs text-[#595959] mt-1">
+                                                {[sub.courseId?.name, sub.yearOfScheme ? `Scheme ${sub.yearOfScheme}` : null].filter(Boolean).join(' • ')}
                                             </p>
                                         )}
                                     </div>

@@ -77,8 +77,10 @@ export default function Page() {
                         </Link>
                     </div>
                     <div className="divider md:w-[2px] md:h-[100px] h-[2px] w-[100px] bg-white md:mx-10 xl:mx-20 my-10"></div>
-                    <div
-                        className=" image-container mt-2 md:mt-8 md:ml-5 relative group"
+                    <button
+                        type="button"
+                        aria-label="Play offline Dino mini-game"
+                        className="image-container mt-2 md:mt-8 md:ml-5 relative group bg-transparent border-0 p-0 text-left"
                         onClick={handleClick}
                     >
                         <img
@@ -101,12 +103,12 @@ export default function Page() {
                             alt="Cap Image"
                             className="w-[33px] h-[23px] md:w-[48px] md:h-[38px] z-50 absolute left-[44px] top-[40px] md:left-[73px] md:top-[43px] opacity-100 md:opacity-0 transition-all duration-300 ease-in-out transform -translate-y-3 group-hover:opacity-100 group-hover:translate-y-0"
                         />
-                    </div>
+                    </button>
                 </div>
             )}
             <div
                 id="canvas-container"
-                className={`flex absolute md:bottom-5 bottom-[120px] items-center justify-center w-screen border-2 ${
+                className={`flex absolute md:bottom-5 bottom-[120px] items-center justify-center w-full border-2 ${
                     showDinoGame ? 'z-0' : '-z-10'
                 }`}
             >

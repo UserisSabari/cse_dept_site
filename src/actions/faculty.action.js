@@ -1,5 +1,7 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import mongoose from 'mongoose';
 import { UTApi, UTFile } from 'uploadthing/server';
 
 import dbConnect from '../lib/db';
@@ -7,11 +9,12 @@ import Faculty from '../lib/models/Faculty';
 import { isAuthenticated } from '../lib/auth';
 import { facultySchema } from '../lib/validations';
 import { isSafeUrl } from '../lib/security';
+import { isSafeRemoteUrl } from '../lib/server-security';
 import { ALL_FACULTIES } from '../data/faculty';
 
 const utapi = new UTApi();
 
-export async function getFaculties() {
+export async function getFaculties({ includeFallback = true } = {}) {
     try {
         const conn = await dbConnect();
         if (conn) {
@@ -20,10 +23,10 @@ export async function getFaculties() {
                 return JSON.parse(JSON.stringify(faculties));
             }
         }
-        return ALL_FACULTIES;
+        return includeFallback ? ALL_FACULTIES : [];
     } catch (error) {
         console.error('Failed to fetch faculties from db, using fallback:', error);
-        return ALL_FACULTIES;
+        return includeFallback ? ALL_FACULTIES : [];
     }
 }
 
@@ -31,6 +34,9 @@ export async function getFacultyById(facultyId) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
+        }
+        if (!mongoose.Types.ObjectId.isValid(facultyId)) {
+            throw new Error('Invalid employee ID');
         }
         await dbConnect();
         const faculty = await Faculty.findById(facultyId).lean();
@@ -75,6 +81,9 @@ export async function updateFaculty(facultyId, data) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(facultyId)) {
+            throw new Error('Invalid employee ID');
+        }
         const validated = facultySchema.parse(data);
         await dbConnect();
         const normalizedEmail = validated.email.trim().toLowerCase();
@@ -96,6 +105,7 @@ export async function updateFaculty(facultyId, data) {
         if (!updatedFaculty) {
             throw new Error('Employee not found');
         }
+        revalidatePath('/people');
         return { message: 'Updated successfully' };
     } catch (error) {
         console.error('Failed to update faculty:', error);
@@ -108,11 +118,15 @@ export async function deleteFaculty(facultyId) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(facultyId)) {
+            throw new Error('Invalid employee ID');
+        }
         await dbConnect();
         const deletedFaculty = await Faculty.findByIdAndDelete(facultyId);
         if (!deletedFaculty) {
             throw new Error('Faculty not found');
         }
+        revalidatePath('/people');
         return { message: 'Faculty deleted successfully' };
     } catch (error) {
         console.error('Failed to delete faculty:', error);
@@ -273,17 +287,43 @@ function extractDriveId(url) {
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
+const MAX_REDIRECT_HOPS = 4;
+
+async function fetchWithSafeRedirects(startUrl, signal) {
+    let currentUrl = startUrl;
+    for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+        const safe = await isSafeRemoteUrl(currentUrl);
+        if (!safe) {
+            throw new Error('Blocked unsafe redirect or resolved private host');
+        }
+        const response = await fetch(currentUrl, {
+            redirect: 'manual',
+            signal,
+        });
+        if (
+            response.status >= 300 &&
+            response.status < 400 &&
+            response.headers.get('location')
+        ) {
+            const nextLocation = response.headers.get('location');
+            currentUrl = new URL(nextLocation, currentUrl).toString();
+            continue;
+        }
+        return response;
+    }
+    throw new Error('Too many redirects while downloading image');
+}
 
 async function downloadDriveImage(url) {
     const id = extractDriveId(url);
     const candidates = id
         ? [
-              `https://drive.google.com/thumbnail?id=${id}&sz=w2000`,
-              `https://drive.google.com/uc?export=download&id=${id}`,
-          ]
+            `https://drive.google.com/thumbnail?id=${id}&sz=w2000`,
+            `https://drive.google.com/uc?export=download&id=${id}`,
+        ]
         : isSafeUrl(url)
-          ? [url]
-          : [];
+            ? [url]
+            : [];
 
     if (candidates.length === 0) {
         throw new Error('Invalid or disallowed image URL');
@@ -291,14 +331,13 @@ async function downloadDriveImage(url) {
 
     for (const candidate of candidates) {
         try {
-            if (!isSafeUrl(candidate)) continue;
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-            const response = await fetch(candidate, {
-                redirect: 'follow',
-                signal: controller.signal,
-            });
+            const response = await fetchWithSafeRedirects(
+                candidate,
+                controller.signal
+            );
             clearTimeout(timeoutId);
 
             if (!response.ok) continue;

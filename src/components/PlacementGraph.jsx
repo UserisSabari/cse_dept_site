@@ -54,7 +54,18 @@ export default function PlacementGraph() {
     }, [records]);
 
     if (chartData.labels.length === 0) {
-        return null;
+        return (
+            <section className="container max-w-7xl mx-auto px-4 md:px-8 pb-8">
+                <div className="border border-black/15 bg-[#F6F6F5] p-6 md:p-8 text-center">
+                    <h2 className="font-bebasneue text-2xl md:text-3xl uppercase tracking-wide text-black">
+                        . Year Wise Placement Offers
+                    </h2>
+                    <p className="text-sm text-[#595959] mt-2">
+                        Batch-wise placement trend charts will appear here once verified placement statistics are published.
+                    </p>
+                </div>
+            </section>
+        );
     }
 
     return (

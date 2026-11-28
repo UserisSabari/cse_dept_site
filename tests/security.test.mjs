@@ -40,9 +40,12 @@ test('Security: SSRF URL Protection', async (t) => {
         assert.equal(isSafeUrl('https://169.254.1.1/test'), false);
     });
 
-    await t.test('rejects IPv6 loopback and link-local', () => {
+    await t.test('rejects IPv6 loopback, link-local, and IPv4-mapped IPv6 bypasses', () => {
         assert.equal(isSafeUrl('https://[::1]/image.jpg'), false);
         assert.equal(isSafeUrl('https://[fe80::1]/image.jpg'), false);
+        assert.equal(isSafeUrl('https://[::ffff:127.0.0.1]/image.jpg'), false);
+        assert.equal(isSafeUrl('https://[::ffff:7f00:1]/image.jpg'), false);
+        assert.equal(isSafeUrl('https://[::ffff:169.254.169.254]/latest'), false);
     });
 
     await t.test('accepts valid public HTTPS URLs', () => {

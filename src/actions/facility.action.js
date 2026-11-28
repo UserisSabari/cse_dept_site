@@ -1,8 +1,11 @@
 'use server';
 
+import mongoose from 'mongoose';
+import { revalidatePath } from 'next/cache';
 import dbConnect from '../lib/db';
 import Facility from '../lib/models/Facility';
 import { isAuthenticated } from '../lib/auth';
+import { facilitySchema } from '../lib/validations';
 
 export async function getFacilities() {
     try {
@@ -16,14 +19,16 @@ export async function getFacilities() {
     }
 }
 
-export async function createFacility({ name, description, pdfUrl }) {
+export async function createFacility(data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        const validated = facilitySchema.parse(data);
         await dbConnect();
-        const newFacility = new Facility({ name, description, pdfUrl });
+        const newFacility = new Facility(validated);
         await newFacility.save();
+        revalidatePath('/academics');
         return {
             message: 'Successfully created',
         };
@@ -33,23 +38,25 @@ export async function createFacility({ name, description, pdfUrl }) {
     }
 }
 
-export async function updateFacility(
-    facilityId,
-    { name, description, pdfUrl }
-) {
+export async function updateFacility(facilityId, data) {
     try {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(facilityId)) {
+            throw new Error('Invalid facility ID');
+        }
+        const validated = facilitySchema.parse(data);
         await dbConnect();
         const updatedFacility = await Facility.findByIdAndUpdate(
             facilityId,
-            { name, description, pdfUrl },
+            validated,
             { new: true }
         );
         if (!updatedFacility) {
             throw new Error('Facility not found');
         }
+        revalidatePath('/academics');
         return { message: 'Facility updated successfully' };
     } catch (error) {
         console.error('Failed to update facility:', error);
@@ -62,11 +69,15 @@ export async function deleteFacility(facilityId) {
         if (!(await isAuthenticated())) {
             throw new Error('Unauthorized');
         }
+        if (!mongoose.Types.ObjectId.isValid(facilityId)) {
+            throw new Error('Invalid facility ID');
+        }
         await dbConnect();
         const deletedFacility = await Facility.findByIdAndDelete(facilityId);
         if (!deletedFacility) {
             throw new Error('Facility not found');
         }
+        revalidatePath('/academics');
         return { message: 'Facility deleted successfully' };
     } catch (error) {
         console.error('Failed to delete facility:', error);
